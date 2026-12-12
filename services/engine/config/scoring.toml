@@ -1,0 +1,112 @@
+# AccentForge phonetic scoring configuration.
+# Any change to model, G2P mapping, thresholds or weights MUST bump scorer_version
+# (historical scores with a different version are not comparable).
+
+scorer_version = "0.2.0"
+
+[acoustic]
+model_id = "facebook/wav2vec2-lv-60-espeak-cv-ft"
+device = "auto"            # auto | mps | cpu
+sample_rate = 16000
+
+[asr]
+model_id = "mlx-community/whisper-large-v3-turbo"
+language = "en"
+
+[audio]
+max_seconds_drill = 15.0
+trim_silence_db = 40.0     # trim leading/trailing audio quieter than peak - N dB
+target_peak = 0.9
+
+[score]
+# phoneme score = 100 * sigmoid((llr - llr_offset) / llr_scale)
+# llr = logP(expected sequence) - max logP(sequence with this phoneme substituted/deleted)
+llr_offset = 0.0
+llr_scale = 2.0
+# word score = (1 - min_blend) * weighted_mean + min_blend * min(phoneme scores) - insertion penalties
+min_blend = 0.5
+insertion_penalty = 25.0
+# an insertion proposed by free decoding is confirmed only if it raises logP by at least this
+insertion_llr_threshold = 2.0
+# a deletion hypothesis must beat the expected phoneme by this margin (short coarticulated
+# consonants are otherwise "deleted" in perfectly good speech)
+deletion_bias = 1.0
+default_phoneme_weight = 1.0
+
+[thresholds]
+# color for a word: score >= green -> green, >= yellow -> yellow, else red
+green = 70.0
+yellow = 45.0
+
+# Phonemes that are critical for Italian speakers weigh more in the word score.
+[weights]
+"θ" = 2.0
+"ð" = 2.0
+"ɪ" = 2.0
+"iː" = 2.0
+"æ" = 2.0
+"ʌ" = 2.0
+"ɑː" = 1.5
+"ə" = 1.5
+"ɜː" = 2.0
+"ɚ" = 2.0
+"h" = 2.0
+"ɹ" = 1.5
+"ŋ" = 1.5
+
+[inventory]
+# Competitor phonemes tested against every expected phoneme. English inventory of both
+# accents (espeak-style tokens present in the acoustic model vocabulary) plus Italian-typical
+# realisations, so that e.g. /θ/ -> [t] or /ɪ/ -> [i] can be detected.
+english = [
+  "p", "b", "t", "d", "k", "ɡ", "f", "v", "θ", "ð", "s", "z", "ʃ", "ʒ", "h",
+  "tʃ", "dʒ", "m", "n", "ŋ", "l", "ɹ", "j", "w", "ɾ", "ʔ",
+  "ɪ", "iː", "i", "ɛ", "æ", "ʌ", "ʊ", "uː", "u", "ə", "ɚ", "ɜː", "ɜ", "ɑː", "ɑ", "ɒ",
+  "ɔː", "ɔ", "ɐ", "ᵻ", "eɪ", "aɪ", "ɔɪ", "aʊ", "oʊ", "əʊ",
+  "ɪɹ", "ɛɹ", "ʊɹ", "ɑːɹ", "ɔːɹ", "iə", "eə", "ʊə", "aɪɚ", "aɪə", "əl",
+]
+italian = ["a", "e", "o", "r", "ts"]
+
+# Acceptable variants: for an expected phoneme, these realisations are NOT errors and are not
+# used as competitors (near-identical tokens would otherwise make every score borderline).
+# Symmetric pairs must be listed both ways.
+[equivalents.common]
+"ə" = ["ɐ", "ᵻ"]
+"ɐ" = ["ə", "ʌ", "æ"]   # strong forms of has/and/that are fine
+"ᵻ" = ["ɪ", "ə"]
+"ɪ" = ["ᵻ"]
+"iː" = ["i"]
+"i" = ["iː", "ɪ"]
+"uː" = ["u"]
+"u" = ["uː", "ʊ"]
+"ɔː" = ["ɔ"]
+"ɔ" = ["ɔː"]
+"ɑː" = ["ɑ"]
+"ɑ" = ["ɑː"]
+"ɜː" = ["ɜ", "ɚ", "ə"]   # weak forms of were/her
+"ɜ" = ["ɜː", "ɚ"]
+"ɚ" = ["ɜː", "ɜ", "ɹ"]
+"oʊ" = ["əʊ"]
+"əʊ" = ["oʊ"]
+"əl" = ["l"]
+"t" = ["ɾ", "ʔ"]
+"ɾ" = ["t", "d"]
+"d" = ["ɾ"]
+
+[equivalents."en-GB"]
+# The acoustic model is US-leaning: British variants it confuses are accepted, not errors.
+# Known limitation: rhoticity (/ɹ/ after vowels) cannot be checked reliably in en-GB mode,
+# and the LOT vowel /ɒ/ is only checked against clearly wrong realisations.
+"æ" = ["a", "ʌ"]
+"ə" = ["ɚ", "ɜː", "ɹ"]
+"ɒ" = ["ɔ", "ɑː", "ɑ", "ɔː", "ʌ", "o"]
+"ɑː" = ["ɑːɹ", "ɚ"]
+"iə" = ["ɪɹ"]
+"eə" = ["ɛ", "ɛɹ", "ɛː"]
+"ɜː" = ["ʌ"]
+
+# Expected-phoneme rewrites applied before scoring, per accent: espeak symbols the acoustic
+# model never learned for English are mapped to the token it uses for that sound.
+[expected_map."en-GB"]
+"a" = "æ"
+"əʊ" = "oʊ"

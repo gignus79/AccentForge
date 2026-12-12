@@ -1,0 +1,397 @@
+{
+  "description": "Phase 0 spike fixtures. For each sentence: correct audio (Kokoro + user ok_1/ok_2) and audio with deliberate Italian-style errors on error_words (synthetic: Kokoro phonemes with synthetic_errors substituted; user: err_1/err_2 following error_hint_it). Placeholders in synthetic_errors: TRAP (US æ / GB a), FLEECE (US i / GB iː), SCHWA (ə or ᵊ); 'to' = '' deletes the phoneme.",
+  "kokoro_voices": {
+    "en-US": [
+      "af_heart",
+      "am_michael"
+    ],
+    "en-GB": [
+      "bf_emma",
+      "bm_george"
+    ]
+  },
+  "sentences": [
+    {
+      "id": "s01",
+      "category": "θ",
+      "text": "I think three things are worth thinking about.",
+      "error_words": [
+        "think",
+        "three",
+        "things",
+        "worth",
+        "thinking"
+      ],
+      "synthetic_errors": [
+        {
+          "word": "think",
+          "from": "θ",
+          "to": "t"
+        },
+        {
+          "word": "three",
+          "from": "θ",
+          "to": "t"
+        },
+        {
+          "word": "things",
+          "from": "θ",
+          "to": "t"
+        },
+        {
+          "word": "worth",
+          "from": "θ",
+          "to": "t"
+        },
+        {
+          "word": "thinking",
+          "from": "θ",
+          "to": "t"
+        }
+      ],
+      "error_hint_it": "Pronuncia ogni 'th' come una T italiana: 'tink', 'tree', 'tings', 'wort', 'tinking'."
+    },
+    {
+      "id": "s02",
+      "category": "ð",
+      "text": "My brother and father were there with them.",
+      "error_words": [
+        "brother",
+        "father",
+        "there",
+        "with",
+        "them"
+      ],
+      "synthetic_errors": [
+        {
+          "word": "brother",
+          "from": "ð",
+          "to": "d"
+        },
+        {
+          "word": "father",
+          "from": "ð",
+          "to": "d"
+        },
+        {
+          "word": "there",
+          "from": "ð",
+          "to": "d"
+        },
+        {
+          "word": "with",
+          "from": "ð",
+          "to": "d"
+        },
+        {
+          "word": "them",
+          "from": "ð",
+          "to": "d"
+        }
+      ],
+      "error_hint_it": "Pronuncia ogni 'th' come una D italiana: 'broder', 'fader', 'dere', 'wid', 'dem'."
+    },
+    {
+      "id": "s03",
+      "category": "ɪ/iː",
+      "text": "Please sit in this seat and fill the sheet.",
+      "error_words": [
+        "sit",
+        "in",
+        "this",
+        "fill"
+      ],
+      "synthetic_errors": [
+        {
+          "word": "sit",
+          "from": "ɪ",
+          "to": "FLEECE"
+        },
+        {
+          "word": "in",
+          "from": "ɪ",
+          "to": "FLEECE"
+        },
+        {
+          "word": "this",
+          "from": "ɪ",
+          "to": "FLEECE"
+        },
+        {
+          "word": "fill",
+          "from": "ɪ",
+          "to": "FLEECE"
+        }
+      ],
+      "error_hint_it": "Usa la I italiana lunga anche sulle vocali corte: 'seet', 'een', 'thees', 'feel'."
+    },
+    {
+      "id": "s04",
+      "category": "ɪ/iː",
+      "text": "The ship will leave in fifteen minutes.",
+      "error_words": [
+        "ship",
+        "will",
+        "in",
+        "minutes"
+      ],
+      "synthetic_errors": [
+        {
+          "word": "ship",
+          "from": "ɪ",
+          "to": "FLEECE"
+        },
+        {
+          "word": "will",
+          "from": "ɪ",
+          "to": "FLEECE"
+        },
+        {
+          "word": "in",
+          "from": "ɪ",
+          "to": "FLEECE"
+        },
+        {
+          "word": "minutes",
+          "from": "ɪ",
+          "to": "FLEECE"
+        }
+      ],
+      "error_hint_it": "I italiana lunga al posto della /ɪ/ corta: 'sheep', 'weel', 'een', 'meenits'."
+    },
+    {
+      "id": "s05",
+      "category": "æ",
+      "text": "The black cat sat on a bag.",
+      "error_words": [
+        "black",
+        "cat",
+        "sat",
+        "bag"
+      ],
+      "synthetic_errors": [
+        {
+          "word": "black",
+          "from": "TRAP",
+          "to": "ɛ"
+        },
+        {
+          "word": "cat",
+          "from": "TRAP",
+          "to": "ɛ"
+        },
+        {
+          "word": "sat",
+          "from": "TRAP",
+          "to": "ɛ"
+        },
+        {
+          "word": "bag",
+          "from": "TRAP",
+          "to": "ɛ"
+        }
+      ],
+      "error_hint_it": "Pronuncia la 'a' come una E italiana: 'bleck', 'ket', 'set', 'beg'."
+    },
+    {
+      "id": "s06",
+      "category": "æ",
+      "text": "That man has a bad habit.",
+      "error_words": [
+        "That",
+        "man",
+        "has",
+        "bad",
+        "habit"
+      ],
+      "synthetic_errors": [
+        {
+          "word": "That",
+          "from": "TRAP",
+          "to": "ɛ"
+        },
+        {
+          "word": "man",
+          "from": "TRAP",
+          "to": "ɛ"
+        },
+        {
+          "word": "has",
+          "from": "TRAP",
+          "to": "ɛ"
+        },
+        {
+          "word": "bad",
+          "from": "TRAP",
+          "to": "ɛ"
+        },
+        {
+          "word": "habit",
+          "from": "TRAP",
+          "to": "ɛ"
+        }
+      ],
+      "error_hint_it": "Pronuncia la 'a' come una E italiana: 'thet', 'men', 'hes', 'bed', 'hebit'."
+    },
+    {
+      "id": "s07",
+      "category": "h",
+      "text": "Harry has a huge house on the hill.",
+      "error_words": [
+        "Harry",
+        "has",
+        "huge",
+        "house",
+        "hill"
+      ],
+      "synthetic_errors": [
+        {
+          "word": "Harry",
+          "from": "h",
+          "to": ""
+        },
+        {
+          "word": "has",
+          "from": "h",
+          "to": ""
+        },
+        {
+          "word": "huge",
+          "from": "h",
+          "to": ""
+        },
+        {
+          "word": "house",
+          "from": "h",
+          "to": ""
+        },
+        {
+          "word": "hill",
+          "from": "h",
+          "to": ""
+        }
+      ],
+      "error_hint_it": "Non aspirare la H, come in italiano: 'arry', 'as', 'uge', 'ouse', 'ill'."
+    },
+    {
+      "id": "s08",
+      "category": "h",
+      "text": "He hopes to have his own home.",
+      "error_words": [
+        "He",
+        "hopes",
+        "have",
+        "his",
+        "home"
+      ],
+      "synthetic_errors": [
+        {
+          "word": "He",
+          "from": "h",
+          "to": ""
+        },
+        {
+          "word": "hopes",
+          "from": "h",
+          "to": ""
+        },
+        {
+          "word": "have",
+          "from": "h",
+          "to": ""
+        },
+        {
+          "word": "his",
+          "from": "h",
+          "to": ""
+        },
+        {
+          "word": "home",
+          "from": "h",
+          "to": ""
+        }
+      ],
+      "error_hint_it": "Non aspirare la H: 'e', 'opes', 'ave', 'is', 'ome'."
+    },
+    {
+      "id": "s09",
+      "category": "ə",
+      "text": "I want to go to the station at seven.",
+      "error_words": [
+        "to",
+        "to",
+        "the",
+        "station",
+        "seven"
+      ],
+      "synthetic_errors": [
+        {
+          "word": "to",
+          "from": "SCHWA",
+          "to": "u"
+        },
+        {
+          "word": "to",
+          "from": "SCHWA",
+          "to": "u"
+        },
+        {
+          "word": "the",
+          "from": "SCHWA",
+          "to": "ɛ"
+        },
+        {
+          "word": "station",
+          "from": "SCHWA",
+          "to": "ɔ"
+        },
+        {
+          "word": "seven",
+          "from": "SCHWA",
+          "to": "ɛ"
+        }
+      ],
+      "error_hint_it": "Niente schwa, vocali piene all'italiana: 'tu', 'tu', 'di', 'steiscion', 'seven' con la E piena."
+    },
+    {
+      "id": "s10",
+      "category": "ə",
+      "text": "The doctor told us about the problem.",
+      "error_words": [
+        "The",
+        "doctor",
+        "about",
+        "the",
+        "problem"
+      ],
+      "synthetic_errors": [
+        {
+          "word": "The",
+          "from": "SCHWA",
+          "to": "ɛ"
+        },
+        {
+          "word": "doctor",
+          "from": "SCHWA",
+          "to": "ɔ"
+        },
+        {
+          "word": "about",
+          "from": "SCHWA",
+          "to": "a"
+        },
+        {
+          "word": "the",
+          "from": "SCHWA",
+          "to": "ɛ"
+        },
+        {
+          "word": "problem",
+          "from": "SCHWA",
+          "to": "ɛ"
+        }
+      ],
+      "error_hint_it": "Vocali piene all'italiana: 'di', 'doctor' con la O finale piena, 'a-baut', 'problem' con la E piena."
+    }
+  ]
+}
