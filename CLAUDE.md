@@ -18,6 +18,7 @@ The spec is `20261127_AccentForge_PRD.md`: read §0 (binding decisions) and the 
 - `make record ACCENT=en-US`: guided user recording (interactive terminal, user runs it)
 - `make spike`: go/no-go report · `make calibrate`: offline threshold sweep
 - `make score TEXT="..." WAV=file.wav ACCENT=en-GB`
+- `make engine` (`ARGS=--no-prewarm`): run the backend alone; it prints `ENGINE_READY port=<n> token=<t>` on stdout
 - If an Anaconda env is active, uv warns about `VIRTUAL_ENV`: the Makefile already unsets it.
 
 ## Architecture of the scorer (services/engine/engine/phonetics)

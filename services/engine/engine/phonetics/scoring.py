@@ -29,7 +29,9 @@ from engine.phonetics import levenshtein
 from engine.phonetics.acoustic import AcousticModel
 from engine.phonetics.align import forced_align, greedy_decode, sequence_logliks
 from engine.phonetics.g2p import G2P, WordPhones
-from engine.phonetics.normalize import NORMALIZE_VERSION
+from engine.phonetics.version import scorer_version
+
+__all__ = ["PhonemeScore", "Scorer", "SentenceScore", "WordScore", "scorer_version", "word_score"]
 
 # llr reported when no competitor hypothesis is feasible (e.g. audio too short for any)
 _LLR_NO_COMPETITOR = 10.0
@@ -108,10 +110,6 @@ def word_score(phonemes: list[PhonemeScore], cfg: ScoringConfig) -> float:
     mean = sum(s * w for s, w in zip(scores, weights, strict=True)) / sum(weights)
     blended = (1 - sc.min_blend) * mean + sc.min_blend * min(scores)
     return max(0.0, blended - sc.insertion_penalty * inserted)
-
-
-def scorer_version(cfg: ScoringConfig) -> str:
-    return f"{cfg.scorer_version}+n{NORMALIZE_VERSION}"
 
 
 class Scorer:

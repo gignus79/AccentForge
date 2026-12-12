@@ -3,7 +3,7 @@ UV := cd $(ENGINE) && env -u VIRTUAL_ENV uv run
 ACCENT ?= en-US
 ARGS ?=
 
-.PHONY: help setup lint format types test test-fast fixtures spike calibrate record score
+.PHONY: help setup lint format types test test-fast fixtures spike calibrate record score engine
 
 help:
 	@echo "make setup      install system + Python deps (espeak-ng, uv sync)"
@@ -15,6 +15,7 @@ help:
 	@echo "make spike      Phase 0 go/no-go report -> docs/phase0_report.md"
 	@echo "make calibrate  spike + offline threshold sweep"
 	@echo "make score TEXT='...' WAV=path [ACCENT=en-GB]"
+	@echo "make engine     run the local backend alone (prints ENGINE_READY port/token)"
 
 setup:
 	@command -v espeak-ng >/dev/null || brew install espeak-ng
@@ -51,3 +52,6 @@ calibrate:
 
 score:
 	$(UV) python ../../scripts/score.py --pretty --accent $(ACCENT) --text "$(TEXT)" --wav "$(abspath $(WAV))"
+
+engine:
+	$(UV) engine $(ARGS)

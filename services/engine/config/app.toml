@@ -1,0 +1,22 @@
+# AccentForge engine runtime configuration (server, paths, startup).
+# Scoring parameters live in scoring.toml.
+
+[server]
+host = "127.0.0.1"          # never bind to other interfaces (PRD §8)
+token_header = "X-Engine-Token"
+token_bytes = 32
+# Origins allowed by CORS: the Tauri WebView (macOS) and the Vite dev server.
+cors_origins = ["tauri://localhost", "http://tauri.localhost", "http://localhost:1420"]
+# Seconds between checks that the parent process (the Tauri shell) is still alive.
+parent_poll_seconds = 1.0
+log_level = "info"
+
+[paths]
+# Overridable with the ACCENTFORGE_DATA_DIR environment variable (tests, dev).
+data_dir = "~/Library/Application Support/AccentForge"
+
+[models]
+# Load and warm up the ML models in the background right after startup.
+prewarm = true
+# Components warmed up at startup, in this order (one heavy job at a time).
+prewarm_order = ["scorer", "tts", "asr"]
