@@ -5,8 +5,9 @@ The spec is `20261127_AccentForge_PRD.md`: read §0 (binding decisions) and the 
 
 ## Status
 
-- **Phase 0** (phonetic spike, go/no-go): code done, waiting for the user's recordings. Report: `docs/phase0_report.md`.
-- Phases 1+ (Tauri app, FastAPI, Claude) **not started**: don't begin them until Phase 0 is a "go".
+- **Phase 0** (phonetic spike): **GO** on 2026-12-12. Why, and known limits: `docs/phase0_decision.md`.
+  Report: `docs/phase0_report.md`. `scoring.toml` was deliberately left uncalibrated (40 clips are too few).
+- **Phase 1** (Tauri app skeleton + Drill end-to-end, PRD §10): in progress.
 
 ## Commands (from repo root)
 
