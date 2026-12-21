@@ -51,7 +51,8 @@ def make_loaders(cfg: ScoringConfig) -> dict[Component, Callable[[], object]]:
         from engine.tts.kokoro_tts import KokoroTTS
 
         tts = KokoroTTS()
-        tts.synthesize("Hi.", "en-US", sample_rate=cfg.acoustic.sample_rate)
+        for accent in ("en-US", "en-GB"):  # one pipeline per accent: warm both
+            tts.synthesize("Hi.", accent, sample_rate=cfg.acoustic.sample_rate)
         return tts
 
     def load_asr() -> object:

@@ -18,10 +18,8 @@ from __future__ import annotations
 import math
 import time
 from dataclasses import dataclass
-from typing import Literal
 
 import torch
-from pydantic import BaseModel
 
 from engine.core.audio import Wave, preprocess
 from engine.core.config import Accent, ScoreConfig, ScoringConfig
@@ -29,56 +27,30 @@ from engine.phonetics import levenshtein
 from engine.phonetics.acoustic import AcousticModel
 from engine.phonetics.align import forced_align, greedy_decode, sequence_logliks
 from engine.phonetics.g2p import G2P, WordPhones
+from engine.phonetics.results import (
+    Color,
+    ErrorType,
+    PhonemeScore,
+    SentenceScore,
+    Timings,
+    WordScore,
+)
 from engine.phonetics.version import scorer_version
 
-__all__ = ["PhonemeScore", "Scorer", "SentenceScore", "WordScore", "scorer_version", "word_score"]
+__all__ = [
+    "Color",
+    "ErrorType",
+    "PhonemeScore",
+    "Scorer",
+    "SentenceScore",
+    "Timings",
+    "WordScore",
+    "scorer_version",
+    "word_score",
+]
 
 # llr reported when no competitor hypothesis is feasible (e.g. audio too short for any)
 _LLR_NO_COMPETITOR = 10.0
-
-ErrorType = Literal["none", "substitution", "deletion", "insertion"]
-Color = Literal["green", "yellow", "red"]
-
-
-class PhonemeScore(BaseModel):
-    idx: int
-    expected: str | None  # None for insertions
-    detected: str | None  # None for deletions
-    score: float
-    llr: float | None
-    error_type: ErrorType
-    start_ms: int | None
-    end_ms: int | None
-
-
-class WordScore(BaseModel):
-    idx: int
-    word: str
-    score: float
-    color: Color
-    start_ms: int | None
-    end_ms: int | None
-    phonemes: list[PhonemeScore]
-
-
-class Timings(BaseModel):
-    preprocess_ms: float
-    g2p_ms: float
-    acoustic_ms: float
-    scoring_ms: float
-    total_ms: float
-
-
-class SentenceScore(BaseModel):
-    text: str
-    accent: Accent
-    overall_score: float
-    color: Color
-    words: list[WordScore]
-    free_decode: list[str]
-    duration_ms: int
-    scorer_version: str
-    timings: Timings
 
 
 @dataclass(frozen=True)

@@ -20,3 +20,97 @@ data_dir = "~/Library/Application Support/AccentForge"
 prewarm = true
 # Components warmed up at startup, in this order (one heavy job at a time).
 prewarm_order = ["scorer", "tts", "asr"]
+
+[storage]
+db_file = "accentforge.db"           # relative to data_dir
+recordings_dir = "recordings"
+tts_cache_dir = "tts_cache"
+
+[keychain]
+# macOS Keychain entry holding the Anthropic API key (never stored elsewhere, never logged).
+service = "AccentForge"
+account = "anthropic-api-key"
+
+# Defaults of the user settings (PRD §5.1); the user's changes are stored in the database.
+[user_defaults]
+accent = "en-US"
+coach_model = "claude-sonnet-5-5"
+fast_model = "claude-haiku-5-5"
+explanation_language = "it"
+tts_speed = 1.0
+recording_retention_days = 30
+# monthly Claude spending limit in USD; 0 = no limit
+monthly_spend_limit_usd = 0.0
+
+[user_defaults.tts_voice]
+"en-US" = "af_heart"
+"en-GB" = "bf_emma"
+
+[user_limits]
+tts_speeds = [0.7, 0.85, 1.0]
+max_retention_days = 365
+
+[drill]
+max_words = 15
+# Recordings shorter or quieter than this are rejected ("non ti ho sentito") instead of scored.
+min_seconds = 0.5
+min_peak_dbfs = -35.0
+# Pasted text is split into sentences of at most max_words words (PRD §5.2).
+max_user_text_chars = 2000
+
+[tts]
+max_chars = 300
+sample_rate = 24000        # Kokoro's native rate: no resampling for playback
+# Bump to invalidate the on-disk cache (e.g. after a Kokoro upgrade).
+cache_version = "1"
+
+# Claude (PRD §4). Model IDs are user settings (coach_model / fast_model), not set here.
+[llm]
+max_retries = 2              # the SDK retries 429 / 5xx / overloaded with exponential backoff
+timeout_seconds = 60.0
+# Server-side refusal fallback (beta): a declined request is re-run on Anthropic's recommended
+# model for that refusal category. Sent only for the models listed (Haiku 5.5 has no fallback).
+fallback_beta = "server-side-fallback-2026-07-01"
+fallback_models = ["claude-sonnet-5-5", "claude-opus-5-5"]
+# The UI warns at this fraction of the monthly spending limit; calls stop at 100%.
+spend_warning_fraction = 0.8
+
+[llm.drill_feedback]
+max_tokens = 4000            # includes thinking tokens
+effort = "medium"
+max_issues = 2               # PRD §4.2: at most 2, checked after the response (truncate, never fail)
+max_tip_words = 40           # the prompt asks for ~25 words; longer tips are cut here
+max_candidates = 8           # weakest phonemes sent to Claude as the only issues it may discuss
+
+# USD per million tokens [DA VERIFICARE prezzi correnti]. Source: Anthropic price list as of
+# 2026-11-03. cache_write = 1.25 x input (5-minute cache). A model missing from this table is
+# charged at [llm.unknown_model_price], the most expensive entry, so spend is never under-counted.
+[llm.prices."claude-sonnet-5-5"]
+input = 2.00
+output = 10.00
+cache_read = 0.10
+cache_write = 2.50
+
+[llm.prices."claude-sonnet-5"]
+input = 2.00
+output = 10.00
+cache_read = 0.20
+cache_write = 2.50
+
+[llm.prices."claude-haiku-5-5"]
+input = 0.10
+output = 0.50
+cache_read = 0.01
+cache_write = 0.125
+
+[llm.prices."claude-opus-5-5"]
+input = 4.00
+output = 20.00
+cache_read = 0.20
+cache_write = 5.00
+
+[llm.unknown_model_price]
+input = 10.00
+output = 50.00
+cache_read = 1.00
+cache_write = 12.50

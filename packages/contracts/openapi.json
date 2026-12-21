@@ -1,0 +1,1551 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AccentForge engine",
+    "version": "0.0.1"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Settings",
+        "operationId": "get_settings_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Put Settings",
+        "operationId": "put_settings_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/settings/api-key": {
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Put Api Key",
+        "operationId": "put_api_key_settings_api_key_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Delete Api Key",
+        "operationId": "delete_api_key_settings_api_key_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/settings/api-key/test": {
+      "post": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Test Api Key",
+        "description": "Checks the stored key with a free call (model list); never spends tokens.",
+        "operationId": "test_api_key_settings_api_key_test_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyTestResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usage": {
+      "get": {
+        "tags": [
+          "settings",
+          "usage"
+        ],
+        "summary": "Get Usage",
+        "operationId": "get_usage_usage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpendStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tts": {
+      "post": {
+        "tags": [
+          "tts"
+        ],
+        "summary": "Tts",
+        "operationId": "tts_tts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TtsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "16-bit PCM WAV",
+            "content": {
+              "audio/wav": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drill/attempts": {
+      "post": {
+        "tags": [
+          "drill"
+        ],
+        "summary": "Create Attempt",
+        "operationId": "create_attempt_drill_attempts_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_attempt_drill_attempts_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrillAttemptResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "scorer not ready"
+          }
+        }
+      }
+    },
+    "/drill/attempts/{attempt_id}/feedback": {
+      "get": {
+        "tags": [
+          "drill"
+        ],
+        "summary": "Attempt Feedback",
+        "operationId": "attempt_feedback_drill_attempts__attempt_id__feedback_get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Attempt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrillFeedbackResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "attempt not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drill/sentences": {
+      "get": {
+        "tags": [
+          "drill"
+        ],
+        "summary": "List Sentences",
+        "operationId": "list_sentences_drill_sentences_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentencesResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "drill"
+        ],
+        "summary": "Add User Text",
+        "description": "Splits pasted text into sentences of at most drill.max_words words and keeps them.",
+        "operationId": "add_user_text_drill_sentences_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserTextIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UserSentence"
+                  },
+                  "type": "array",
+                  "title": "Response Add User Text Drill Sentences Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drill/sentences/{sentence_id}": {
+      "delete": {
+        "tags": [
+          "drill"
+        ],
+        "summary": "Delete User Sentence",
+        "operationId": "delete_user_sentence_drill_sentences__sentence_id__delete",
+        "parameters": [
+          {
+            "name": "sentence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sentence Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiKeyIn": {
+        "properties": {
+          "api_key": {
+            "type": "string",
+            "format": "password",
+            "title": "Api Key",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "api_key"
+        ],
+        "title": "ApiKeyIn"
+      },
+      "ApiKeyStatus": {
+        "properties": {
+          "has_api_key": {
+            "type": "boolean",
+            "title": "Has Api Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "has_api_key"
+        ],
+        "title": "ApiKeyStatus"
+      },
+      "ApiKeyTestResult": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_api_key",
+                  "offline",
+                  "auth_error",
+                  "rate_limited",
+                  "api_error",
+                  "refused",
+                  "spend_limit"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "reason",
+          "message"
+        ],
+        "title": "ApiKeyTestResult"
+      },
+      "AudioError": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "audio_unreadable",
+              "audio_too_short",
+              "audio_too_long",
+              "audio_too_quiet"
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "AudioError"
+      },
+      "Body_create_attempt_drill_attempts_post": {
+        "properties": {
+          "audio": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Audio",
+            "description": "WAV, ideally PCM 16 kHz mono 16-bit"
+          },
+          "target_text": {
+            "type": "string",
+            "title": "Target Text"
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en-US",
+                  "en-GB"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "audio",
+          "target_text"
+        ],
+        "title": "Body_create_attempt_drill_attempts_post"
+      },
+      "ComponentStatus": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "scorer",
+              "tts",
+              "asr"
+            ],
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_downloaded",
+              "not_loaded",
+              "loading",
+              "ready",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "load_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "ComponentStatus"
+      },
+      "CuratedSentence": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A2",
+              "B1",
+              "B2",
+              "C1"
+            ],
+            "title": "Level"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "level"
+        ],
+        "title": "CuratedSentence"
+      },
+      "DrillAttemptResponse": {
+        "properties": {
+          "attempt_id": {
+            "type": "integer",
+            "title": "Attempt Id"
+          },
+          "session_id": {
+            "type": "integer",
+            "title": "Session Id"
+          },
+          "previous_overall_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Overall Score"
+          },
+          "result": {
+            "$ref": "#/components/schemas/SentenceScore"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "session_id",
+          "previous_overall_score",
+          "result"
+        ],
+        "title": "DrillAttemptResponse"
+      },
+      "DrillFeedback": {
+        "properties": {
+          "summary_it": {
+            "type": "string",
+            "title": "Summary It"
+          },
+          "top_issues": {
+            "items": {
+              "$ref": "#/components/schemas/PhonemeIssue"
+            },
+            "type": "array",
+            "title": "Top Issues"
+          },
+          "next_attempt_tip_it": {
+            "type": "string",
+            "title": "Next Attempt Tip It"
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary_it",
+          "top_issues",
+          "next_attempt_tip_it"
+        ],
+        "title": "DrillFeedback"
+      },
+      "DrillFeedbackResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DrillFeedback"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_api_key",
+                  "offline",
+                  "auth_error",
+                  "rate_limited",
+                  "api_error",
+                  "refused",
+                  "spend_limit"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "spend_warning": {
+            "type": "boolean",
+            "title": "Spend Warning"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "feedback",
+          "reason",
+          "message",
+          "spend_warning"
+        ],
+        "title": "DrillFeedbackResponse"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "engine_version": {
+            "type": "string",
+            "title": "Engine Version"
+          },
+          "scorer_version": {
+            "type": "string",
+            "title": "Scorer Version"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/ComponentStatus"
+            },
+            "type": "array",
+            "title": "Components"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "engine_version",
+          "scorer_version",
+          "components"
+        ],
+        "title": "HealthResponse"
+      },
+      "PhonemeIssue": {
+        "properties": {
+          "word": {
+            "type": "string",
+            "title": "Word"
+          },
+          "expected_ipa": {
+            "type": "string",
+            "title": "Expected Ipa"
+          },
+          "detected_ipa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Ipa"
+          },
+          "tip_it": {
+            "type": "string",
+            "title": "Tip It"
+          }
+        },
+        "type": "object",
+        "required": [
+          "word",
+          "expected_ipa",
+          "detected_ipa",
+          "tip_it"
+        ],
+        "title": "PhonemeIssue"
+      },
+      "PhonemeScore": {
+        "properties": {
+          "idx": {
+            "type": "integer",
+            "title": "Idx"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "detected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "llr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llr"
+          },
+          "error_type": {
+            "type": "string",
+            "enum": [
+              "none",
+              "substitution",
+              "deletion",
+              "insertion"
+            ],
+            "title": "Error Type"
+          },
+          "start_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Ms"
+          },
+          "end_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "idx",
+          "expected",
+          "detected",
+          "score",
+          "llr",
+          "error_type",
+          "start_ms",
+          "end_ms"
+        ],
+        "title": "PhonemeScore"
+      },
+      "SentenceGroup": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label_it": {
+            "type": "string",
+            "title": "Label It"
+          },
+          "target_phonemes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Target Phonemes"
+          },
+          "sentences": {
+            "items": {
+              "$ref": "#/components/schemas/CuratedSentence"
+            },
+            "type": "array",
+            "title": "Sentences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label_it",
+          "target_phonemes",
+          "sentences"
+        ],
+        "title": "SentenceGroup"
+      },
+      "SentenceScore": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "accent": {
+            "type": "string",
+            "enum": [
+              "en-US",
+              "en-GB"
+            ],
+            "title": "Accent"
+          },
+          "overall_score": {
+            "type": "number",
+            "title": "Overall Score"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Color"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/WordScore"
+            },
+            "type": "array",
+            "title": "Words"
+          },
+          "free_decode": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Free Decode"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms"
+          },
+          "scorer_version": {
+            "type": "string",
+            "title": "Scorer Version"
+          },
+          "timings": {
+            "$ref": "#/components/schemas/Timings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "accent",
+          "overall_score",
+          "color",
+          "words",
+          "free_decode",
+          "duration_ms",
+          "scorer_version",
+          "timings"
+        ],
+        "title": "SentenceScore"
+      },
+      "SentencesResponse": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/SentenceGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "user_sentences": {
+            "items": {
+              "$ref": "#/components/schemas/UserSentence"
+            },
+            "type": "array",
+            "title": "User Sentences"
+          }
+        },
+        "type": "object",
+        "required": [
+          "groups",
+          "user_sentences"
+        ],
+        "title": "SentencesResponse"
+      },
+      "SettingsResponse": {
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/UserSettings"
+          },
+          "has_api_key": {
+            "type": "boolean",
+            "title": "Has Api Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "settings",
+          "has_api_key"
+        ],
+        "title": "SettingsResponse"
+      },
+      "SpendStatus": {
+        "properties": {
+          "month_usd": {
+            "type": "number",
+            "title": "Month Usd"
+          },
+          "limit_usd": {
+            "type": "number",
+            "title": "Limit Usd"
+          },
+          "warning": {
+            "type": "boolean",
+            "title": "Warning"
+          },
+          "blocked": {
+            "type": "boolean",
+            "title": "Blocked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month_usd",
+          "limit_usd",
+          "warning",
+          "blocked"
+        ],
+        "title": "SpendStatus"
+      },
+      "Timings": {
+        "properties": {
+          "preprocess_ms": {
+            "type": "number",
+            "title": "Preprocess Ms"
+          },
+          "g2p_ms": {
+            "type": "number",
+            "title": "G2P Ms"
+          },
+          "acoustic_ms": {
+            "type": "number",
+            "title": "Acoustic Ms"
+          },
+          "scoring_ms": {
+            "type": "number",
+            "title": "Scoring Ms"
+          },
+          "total_ms": {
+            "type": "number",
+            "title": "Total Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "preprocess_ms",
+          "g2p_ms",
+          "acoustic_ms",
+          "scoring_ms",
+          "total_ms"
+        ],
+        "title": "Timings"
+      },
+      "TtsRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en-US",
+                  "en-GB"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "TtsRequest"
+      },
+      "UserSentence": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "UserSentence"
+      },
+      "UserSettings": {
+        "properties": {
+          "accent": {
+            "type": "string",
+            "enum": [
+              "en-US",
+              "en-GB"
+            ],
+            "title": "Accent"
+          },
+          "coach_model": {
+            "type": "string",
+            "title": "Coach Model"
+          },
+          "fast_model": {
+            "type": "string",
+            "title": "Fast Model"
+          },
+          "explanation_language": {
+            "type": "string",
+            "enum": [
+              "it",
+              "en"
+            ],
+            "title": "Explanation Language"
+          },
+          "tts_speed": {
+            "type": "number",
+            "title": "Tts Speed"
+          },
+          "tts_voice": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "enum": [
+                "en-US",
+                "en-GB"
+              ]
+            },
+            "type": "object",
+            "title": "Tts Voice"
+          },
+          "recording_retention_days": {
+            "type": "integer",
+            "title": "Recording Retention Days"
+          },
+          "monthly_spend_limit_usd": {
+            "type": "number",
+            "title": "Monthly Spend Limit Usd"
+          },
+          "microphone_device_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Microphone Device Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accent",
+          "coach_model",
+          "fast_model",
+          "explanation_language",
+          "tts_speed",
+          "tts_voice",
+          "recording_retention_days",
+          "monthly_spend_limit_usd"
+        ],
+        "title": "UserSettings"
+      },
+      "UserSettingsUpdate": {
+        "properties": {
+          "accent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en-US",
+                  "en-GB"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent"
+          },
+          "coach_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach Model"
+          },
+          "fast_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fast Model"
+          },
+          "explanation_language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "it",
+                  "en"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation Language"
+          },
+          "tts_speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tts Speed"
+          },
+          "tts_voice": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "en-US",
+                    "en-GB"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tts Voice"
+          },
+          "recording_retention_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recording Retention Days"
+          },
+          "monthly_spend_limit_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Spend Limit Usd"
+          },
+          "microphone_device_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Microphone Device Id"
+          }
+        },
+        "type": "object",
+        "title": "UserSettingsUpdate",
+        "description": "Partial update: only the fields that are set change."
+      },
+      "UserTextIn": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "UserTextIn"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WordScore": {
+        "properties": {
+          "idx": {
+            "type": "integer",
+            "title": "Idx"
+          },
+          "word": {
+            "type": "string",
+            "title": "Word"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ],
+            "title": "Color"
+          },
+          "start_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Ms"
+          },
+          "end_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Ms"
+          },
+          "phonemes": {
+            "items": {
+              "$ref": "#/components/schemas/PhonemeScore"
+            },
+            "type": "array",
+            "title": "Phonemes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "idx",
+          "word",
+          "score",
+          "color",
+          "start_ms",
+          "end_ms",
+          "phonemes"
+        ],
+        "title": "WordScore"
+      }
+    }
+  }
+}

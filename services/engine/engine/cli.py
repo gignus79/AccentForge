@@ -22,11 +22,15 @@ import time
 import uvicorn
 
 from engine.api.app import create_app
+from engine.api.context import EngineContext
 from engine.core.app_config import default_app_config
 from engine.core.components import make_is_downloaded, make_loaders
 from engine.core.config import default_scoring_config
 from engine.core.jobs import HeavyJobQueue
 from engine.core.models import ModelManager
+from engine.core.secrets import KeychainStore, RedactingFilter
+from engine.db.database import Database
+from engine.llm.client import anthropic_factory
 
 log = logging.getLogger("engine")
 
@@ -78,12 +82,24 @@ def main(argv: list[str] | None = None) -> None:
         level=srv.log_level.upper(),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+    for handler in logging.getLogger().handlers:
+        handler.addFilter(RedactingFilter())
     app_cfg.paths.resolved_data_dir().mkdir(parents=True, exist_ok=True)
 
-    token = secrets.token_urlsafe(srv.token_bytes)
+    db = Database(app_cfg.data_path(app_cfg.storage.db_file))
+    db.migrate()
     jobs = HeavyJobQueue()
-    models = ModelManager(make_loaders(scoring_cfg), jobs, make_is_downloaded(scoring_cfg))
-    app = create_app(app_cfg, scoring_cfg, token, models, jobs)
+    ctx = EngineContext(
+        app_cfg=app_cfg,
+        scoring_cfg=scoring_cfg,
+        token=secrets.token_urlsafe(srv.token_bytes),
+        models=ModelManager(make_loaders(scoring_cfg), jobs, make_is_downloaded(scoring_cfg)),
+        jobs=jobs,
+        db=db,
+        keys=KeychainStore(app_cfg.keychain.service, app_cfg.keychain.account),
+        llm=anthropic_factory(app_cfg.llm),
+    )
+    app = create_app(ctx)
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -101,7 +117,7 @@ def main(argv: list[str] | None = None) -> None:
         daemon=True,
     ).start()
 
-    print(f"ENGINE_READY port={port} token={token}", flush=True)
+    print(f"ENGINE_READY port={port} token={ctx.token}", flush=True)
     server.run(sockets=[sock])
 
 

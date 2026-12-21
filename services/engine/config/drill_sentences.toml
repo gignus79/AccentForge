@@ -1,0 +1,108 @@
+# Curated drill sentences (PRD §5.2): 10 per critical sound for Italian speakers.
+#
+# Each sentence works for both accents: no words whose spelling or key vowel differs between
+# en-US and en-GB (color/colour, bath, can't, theater/theatre...).
+# target_phonemes use the acoustic model's symbols; tests/test_drill_sentences.py checks with
+# the G2P that every sentence really contains one of them, in both accents.
+
+[[group]]
+id = "th"
+label_it = "TH: /θ/ di think e /ð/ di this"
+target_phonemes = ["θ", "ð"]
+sentences = [
+    { text = "I think three of them are coming on Thursday.", level = "A2" },
+    { text = "Thank you for the birthday present, it was lovely.", level = "A2" },
+    { text = "They met their mother and brother at the station.", level = "A2" },
+    { text = "This is the thing I was thinking about.", level = "A2" },
+    { text = "Both of those paths go through the north side.", level = "B1" },
+    { text = "My father thought the weather was rather bad.", level = "B1" },
+    { text = "There are thirty three things on this list.", level = "A2" },
+    { text = "Breathe in through your nose, then breathe out slowly.", level = "B1" },
+    { text = "Neither of them thought it was worth the effort.", level = "B2" },
+    { text = "The author threw the third draft away.", level = "B1" },
+]
+
+[[group]]
+id = "ih_ee"
+label_it = "Vocale corta /ɪ/ di ship contro lunga /iː/ di sheep"
+target_phonemes = ["ɪ", "iː"]
+sentences = [
+    { text = "Please sit in this seat and wait a bit.", level = "A2" },
+    { text = "He will leave the ship at three.", level = "A2" },
+    { text = "Fill the kettle and feel how heavy it is.", level = "B1" },
+    { text = "The big team needs a bit more sleep.", level = "A2" },
+    { text = "Did you eat the green beans or the chips?", level = "A2" },
+    { text = "We live near a beach with clean sand.", level = "A2" },
+    { text = "This piece of cheese is quite thin.", level = "A2" },
+    { text = "I need to fix the leak in the kitchen sink.", level = "B1" },
+    { text = "She bit into a sweet peach and grinned.", level = "B1" },
+    { text = "The kids will fish in the stream this week.", level = "B1" },
+]
+
+[[group]]
+id = "ae_uh"
+label_it = "/æ/ di cat contro /ʌ/ di cut"
+target_phonemes = ["æ", "a", "ʌ"]  # en-GB TRAP is /a/ in espeak
+sentences = [
+    { text = "The cat ran under the bus.", level = "A2" },
+    { text = "My uncle has a bag full of apples.", level = "A2" },
+    { text = "Hand me the cup and the black hat.", level = "A2" },
+    { text = "I'm hungry, but the snack bar is shut.", level = "B1" },
+    { text = "Dad had fun at the club on Sunday.", level = "A2" },
+    { text = "That lamp was cheap, but it's lovely.", level = "B1" },
+    { text = "Come back after lunch and bring your jacket.", level = "A2" },
+    { text = "The rabbit jumped up and ran across the track.", level = "B1" },
+    { text = "Much of the money was in the bank.", level = "B1" },
+    { text = "Sam lost his hat, so he's in a bad mood.", level = "B1" },
+]
+
+[[group]]
+id = "h"
+label_it = "/h/ iniziale: ham non è am"
+target_phonemes = ["h"]
+sentences = [
+    { text = "His house is on a hill behind the hospital.", level = "A2" },
+    { text = "Harry hurt his hand at home.", level = "A2" },
+    { text = "How happy are you here?", level = "A2" },
+    { text = "Help yourself to a hot drink.", level = "A2" },
+    { text = "Her husband has a huge horse.", level = "A2" },
+    { text = "I hope he heard the whole story.", level = "B1" },
+    { text = "Hold my hat while I hang the picture.", level = "B1" },
+    { text = "Have you had lunch, or are you hungry?", level = "A2" },
+    { text = "Hannah hid the honey behind the ham.", level = "B1" },
+    { text = "Who wants a hot dog for lunch?", level = "A2" },
+]
+
+[[group]]
+id = "schwa"
+label_it = "Schwa /ə/ e vocali ridotte nelle sillabe e parole non accentate"
+target_phonemes = ["ə", "ɐ", "ɚ"]  # espeak writes some reduced vowels as ɐ, US r-colored as ɚ
+sentences = [
+    { text = "I want to go to the cinema at seven.", level = "A2" },
+    { text = "Can you give me a cup of tea?", level = "A2" },
+    { text = "There was a problem with the computer.", level = "A2" },
+    { text = "We were waiting for a bus to the station.", level = "B1" },
+    { text = "It's a photograph of my parents.", level = "B1" },
+    { text = "She bought a banana and a lemon.", level = "A2" },
+    { text = "What do you think of the second chapter?", level = "B1" },
+    { text = "Tell her that the doctor is coming at ten.", level = "B1" },
+    { text = "I'd like a bottle of lemonade, please.", level = "A2" },
+    { text = "The police arrived at the scene of the accident.", level = "B2" },
+]
+
+[[group]]
+id = "er_r"
+label_it = "/ɜː/ di bird e la R inglese (in en-GB non si pronuncia prima di consonante)"
+target_phonemes = ["ɜː", "ɜ", "ɹ"]
+sentences = [
+    { text = "The early bird heard a worm.", level = "A2" },
+    { text = "Turn right at the third corner.", level = "A2" },
+    { text = "Her first word was purple.", level = "B1" },
+    { text = "I prefer to work on Thursday.", level = "A2" },
+    { text = "The nurse returned the dirty shirt.", level = "B1" },
+    { text = "Rory wrote a very short report.", level = "B1" },
+    { text = "Are the girls going to the concert?", level = "A2" },
+    { text = "Bring a red rose for your sister.", level = "A2" },
+    { text = "Perhaps the burger is burnt.", level = "B1" },
+    { text = "Learn a new word every morning.", level = "A2" },
+]

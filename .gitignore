@@ -13,3 +13,13 @@ target/
 services/engine/tests/fixtures/audio/*_ok_*.wav
 services/engine/tests/fixtures/audio/*_err_*.wav
 docs/*_results.json
+*.tsbuildinfo
+apps/desktop/src-tauri/gen/
+
+# tsc build output of tsconfig.node.json
+apps/desktop/vite.config.js
+apps/desktop/vite.config.d.ts
+# local tooling state
+.claude/
+test-results/
+playwright-report/

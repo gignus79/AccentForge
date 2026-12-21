@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 from typing import cast
 
@@ -33,6 +34,27 @@ def load_wav(path: Path, sample_rate: int) -> Wave:
     )  # pyright: ignore[reportUnknownMemberType]
     mono = data.mean(axis=1).astype(np.float32)
     return resample(mono, sr, sample_rate)
+
+
+def decode_wav(data: bytes, sample_rate: int) -> Wave:
+    """Decode a WAV file held in memory to mono float32 at ``sample_rate``."""
+    buf, sr = cast(
+        tuple[npt.NDArray[np.float32], int],
+        sf.read(io.BytesIO(data), dtype="float32", always_2d=True),  # pyright: ignore[reportUnknownMemberType]
+    )
+    return resample(buf.mean(axis=1).astype(np.float32), sr, sample_rate)
+
+
+def encode_wav(wav: Wave, sample_rate: int) -> bytes:
+    """Encode mono float32 audio as a 16-bit PCM WAV file in memory."""
+    out = io.BytesIO()
+    sf.write(out, wav, sample_rate, format="WAV", subtype="PCM_16")  # pyright: ignore[reportUnknownMemberType]
+    return out.getvalue()
+
+
+def peak_dbfs(wav: Wave) -> float:
+    peak = float(np.abs(wav).max()) if wav.size else 0.0
+    return 20 * float(np.log10(peak)) if peak > 0 else float("-inf")
 
 
 def save_wav(path: Path, wav: Wave, sample_rate: int) -> None:

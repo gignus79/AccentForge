@@ -1,0 +1,19 @@
+{
+  "name": "@accentforge/contracts",
+  "private": true,
+  "version": "0.1.0",
+  "description": "TypeScript types generated from the engine's OpenAPI schema. Do not edit src/schema.ts by hand.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "cd ../../services/engine && env -u VIRTUAL_ENV uv run engine-openapi > ../../packages/contracts/openapi.json && cd ../../packages/contracts && openapi-typescript openapi.json -o src/schema.ts",
+    "lint": "tsc --noEmit -p .",
+    "test": "echo 'contracts: generated, nothing to test'"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "~6.0.3"
+  }
+}

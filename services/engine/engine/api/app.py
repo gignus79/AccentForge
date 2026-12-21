@@ -13,10 +13,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from engine.core.app_config import AppConfig
-from engine.core.config import ScoringConfig
-from engine.core.jobs import HeavyJobQueue
-from engine.core.models import ComponentStatus, ModelManager
+from engine.api.context import EngineContext
+from engine.api.routes_drill import drill_router
+from engine.api.routes_sentences import sentences_router
+from engine.api.routes_settings import settings_router
+from engine.api.routes_tts import tts_router
+from engine.core.models import ComponentStatus
 from engine.phonetics.version import scorer_version
 
 
@@ -31,19 +33,16 @@ class ErrorResponse(BaseModel):
     detail: str
 
 
-def create_app(
-    app_cfg: AppConfig,
-    scoring_cfg: ScoringConfig,
-    token: str,
-    models: ModelManager,
-    jobs: HeavyJobQueue,
-) -> FastAPI:
+def create_app(ctx: EngineContext) -> FastAPI:
+    app_cfg, token, models = ctx.app_cfg, ctx.token, ctx.models
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         if app_cfg.models.prewarm:
             models.prewarm(app_cfg.models.prewarm_order)
         yield
-        jobs.shutdown()
+        ctx.jobs.shutdown()
+        ctx.db.dispose()
 
     app = FastAPI(
         title="AccentForge engine", version=version("accentforge-engine"), lifespan=lifespan
@@ -73,8 +72,12 @@ def create_app(
         return HealthResponse(
             status="ok",
             engine_version=app.version,
-            scorer_version=scorer_version(scoring_cfg),
+            scorer_version=scorer_version(ctx.scoring_cfg),
             components=models.statuses(),
         )
 
+    app.include_router(settings_router(ctx))
+    app.include_router(tts_router(ctx))
+    app.include_router(drill_router(ctx))
+    app.include_router(sentences_router(ctx))
     return app

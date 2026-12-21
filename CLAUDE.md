@@ -11,9 +11,11 @@ The spec is `20261127_AccentForge_PRD.md`: read §0 (binding decisions) and the 
 
 ## Commands (from repo root)
 
-- `make setup`: espeak-ng + `uv sync` in `services/engine`
-- `make lint`: ruff + pyright (strict on `engine/phonetics`, `engine/core`)
-- `make test` / `make test-fast`: pytest (`slow` = loads the acoustic model, ~20 s)
+- `make setup`: espeak-ng + `uv sync` in `services/engine` + `pnpm install`
+- `make dev`: the desktop app (Tauri 2 + Vite); the Rust shell starts the engine with `uv run engine`
+- `make lint`: ruff + pyright (strict on `engine/phonetics`, `engine/core`) + tsc/eslint + clippy
+- `make test`: pytest + vitest + cargo test. `make test-fast`: pytest without `slow` (loads the acoustic model, ~20 s)
+- `make contracts`: regenerate `packages/contracts` (TS types) after changing any Pydantic API model
 - `make fixtures`: Kokoro reference and synthetic-error audio
 - `make record ACCENT=en-US`: guided user recording (interactive terminal, user runs it)
 - `make spike`: go/no-go report · `make calibrate`: offline threshold sweep
@@ -38,6 +40,8 @@ The spec is `20261127_AccentForge_PRD.md`: read §0 (binding decisions) and the 
 - Any change to G2P, normalization, `scoring.toml` scoring params, or the acoustic model **must bump `scorer_version`**
   and keep `make test` green (golden tests in `tests/test_scoring_golden.py`).
 - Claude never hears audio: pronunciation judgments come only from the local scorer (PRD §1.1).
+- Claude calls live in `engine/llm`: Claude only explains the scorer's `candidate_issues`; `sanitize()` drops anything else.
+  Prices and limits are in `app.toml [llm]`. Tests never reach the network (`make_ctx(llm=...)`, mock HTTP transport).
 - Never log, print or commit API keys. The Anthropic key will live in macOS Keychain (`keyring`) from Phase 1.
 - Verify current docs before using `anthropic`, `mlx-whisper`, `kokoro`, `torchaudio` APIs (they change).
 - Code identifiers/comments in English; UI and user-facing explanations in Italian.
