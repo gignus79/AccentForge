@@ -8,8 +8,9 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "lint": "tsc -b && eslint .",
-    "test": "vitest run"
+    "lint": "tsc -b && tsc -p tsconfig.e2e.json && eslint .",
+    "test": "vitest run",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@accentforge/contracts": "workspace:*",
@@ -19,7 +20,9 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@tauri-apps/cli": "^2",
     "@types/node": "^26.6.12",

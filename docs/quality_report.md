@@ -1,0 +1,108 @@
+# Qualità: test d'uso, usabilità e accessibilità
+
+Questo documento dice che cosa viene verificato in automatico, con quali risultati, e che cosa
+resta fuori. Tutti i numeri si rigenerano con i comandi in fondo.
+
+## In breve
+
+| Livello | Che cosa esercita | Test | Esito |
+|---|---|---|---|
+| Motore (`make test-py`) | G2P, scorer, golden test sulle registrazioni, API, conversazione, analytics, chiamate a Claude con trasporto finto | 168 | tutti verdi |
+| Logica dell'interfaccia (`pnpm test`) | funzioni pure: testi, grafici, percorsi, tema, stato della conversazione, livello audio | 90 | tutti verdi |
+| Interfaccia nel browser, motore simulato (`make e2e`) | ogni schermata e ogni stato, in Chromium e in WebKit | 189 per browser, 378 in tutto | tutti verdi |
+| Catena reale (`make e2e-real`) | interfaccia vera + motore vero + modelli veri, una voce sintetica al posto del microfono | 5 | tutti verdi |
+| Shell Rust (`cargo test`) | avvio e arresto del motore | 3 | tutti verdi |
+
+WebKit conta più di Chromium: la finestra dell'app è una WKWebView.
+
+## Test d'uso (browser, motore simulato)
+
+Il motore simulato (`apps/desktop/e2e/fixtures/mockEngine.ts`) risponde a tutte le chiamate REST e
+al WebSocket della conversazione con dati deterministici; la guida ai suoni che serve è quella vera
+(`guide.json`, rigenerata da `make contracts`). Una chiamata a un endpoint che il simulatore non
+conosce fa fallire il test.
+
+| Suite | Test | Flussi coperti |
+|---|---|---|
+| `drill.spec.ts` | 13 | primo tentativo con elenco "Da sistemare per primi"; consiglio per l'errore rilevato; coppie minime; nuovo tentativo con progresso, record e frase "a posto"; allenamento di una parola sola; ritmo e pause su richiesta; registrazione rifiutata; stop automatico sul silenzio; consigli senza chiave API; frasi proprie; sessione di recupero; frasi generate da Claude; guida ai suoni; accento e velocità |
+| `conversation.spec.ts` | 10 | avviso senza chiave; turno scritto e turno parlato; correzioni e versione più naturale; dettaglio del turno; riepilogo e "Allena questi suoni"; ripresa e revisione; scenario libero; errori del turno; voce del partner; connessione caduta e ripristino; scrittura mentre il modello di trascrizione carica |
+| `progress.spec.ts` | 12 | riepilogo; cambio periodo; grafico da tastiera e come tabella; valore al passaggio del puntatore; allenamento di un suono debole; guida del suono; cronologia con filtro, dettaglio, riascolto, "Riprova questa frase", paginazione; tentativi di una versione precedente del motore; stato vuoto; errore di caricamento |
+| `settings.spec.ts` | 7 | salvataggio e annullamento; valore rifiutato; chiave API (mai mostrata a schermo); spesa del mese; eliminazione delle registrazioni con conferma; tema; ricaricamento dopo un errore |
+| `shell.spec.ts` | 8 | navigazione e titolo; indirizzo sconosciuto; link "Vai al contenuto"; tieni premuto Spazio per parlare; modelli in caricamento; scaricamento dei modelli con avanzamento; modello da ricaricare; motore non avviato |
+| `smoke.spec.ts` | 1 | avvio e regole axe sulla schermata iniziale |
+
+## Accessibilità e adattamento alla finestra
+
+`accessibility.spec.ts` (138 test per browser) raggiunge 18 stati dell'app come farebbe una persona
+e su ciascuno controlla:
+
+| Controllo | Criterio WCAG 2.2 | Come |
+|---|---|---|
+| Regole automatiche axe, tema chiaro e tema scuro | A e AA verificabili in automatico (contrasto, nomi accessibili, ruoli, etichette, ARIA valido…) | 18 stati × 2 temi, zero violazioni |
+| Nessuno scorrimento orizzontale a 320, 390, 820 e 1280 px | 1.4.10 Reflow | 18 stati × 4 larghezze |
+| Zoom al 200% | 1.4.4 | risultato dell'allenamento ancora completo e usabile |
+| Bersagli di almeno 24 × 24 px | 2.5.8 | tutti i controlli visibili dei 18 stati |
+| Uso da sola tastiera | 2.1.1, 2.1.2, 2.4.3 | un giro completo di correzione senza mouse; ordine del Tab; finestre modali che trattengono il focus e lo restituiscono; gruppi radio con le frecce; turno di conversazione scritto e inviato |
+| Focus sempre visibile | 2.4.7 | contorno di almeno 2 px su ogni controllo raggiunto |
+| Stato mai affidato al solo colore | 1.4.1 | ogni parola dice "bene", "quasi" o "da rivedere" nel nome accessibile; legenda testuale |
+| Lingua delle parti | 3.1.1, 3.1.2 | interfaccia `it`, frasi inglesi marcate `en` |
+| Messaggi di stato annunciati | 4.1.3 | registrazione avviata, punteggio, errori nella regione live |
+| Movimento ridotto | 2.3.3 | con "riduci movimento" nessuna animazione o transizione attiva |
+
+Gli stati sono: allenamento (pronto, in registrazione, risultato con consigli, parola singola,
+tentativo rifiutato), scelta della frase, guida ai suoni, modelli da scaricare, conversazione
+(scelta dello scenario, senza chiave, dal vivo con un turno valutato, dettaglio del turno,
+riepilogo), progressi (pieni, dettaglio di un tentativo, vuoti), impostazioni, motore non avviato.
+
+I grafici dei progressi sono leggibili senza vista e senza mouse: ogni grafico è uno slider che si
+percorre con le frecce ("12 dic: 74 su 100, 3 tentativi") e ha sempre gli stessi dati in tabella.
+
+## Catena reale
+
+`make e2e-real` avvia il motore vero con una cartella dati temporanea, apre l'interfaccia e usa come
+microfono le registrazioni sintetiche dei golden test (voce Kokoro). Nessuna rete, nessuna chiave.
+
+| Prova | Risultato osservato |
+|---|---|
+| Lettura corretta di "I think three things are worth thinking about." | 84 su 100 (soglia verde: 70); voce modello e riascolto funzionanti |
+| Stessa voce, ogni TH detta come T | 53 su 100; "three: TH sorda /θ/ di think, atteso /θ/, rilevato /t/" in cima all'elenco, con il consiglio corrispondente della guida |
+| Ritmo e pause | parole al minuto misurate dalla trascrizione locale |
+| Progressi e cronologia | i tre tentativi in elenco, la TH come suono più debole con la confusione rilevata, registrazione riascoltabile |
+| Conversazione senza chiave API | rifiutata con un messaggio chiaro, il resto dell'app resta utilizzabile |
+
+## Difetti trovati da questi test e corretti
+
+- La riga di stato della conversazione metteva un `<div>` dentro un `<p>` (HTML non valido).
+- A 320 px l'elenco dei passaggi dell'allenamento usciva dalla finestra di 22 px.
+- Le tabelle scorrevoli dei grafici non erano raggiungibili da tastiera.
+- Nel grafico del punteggio l'etichetta della soglia "quasi" finiva sopra la linea dei dati: ora le
+  etichette si mettono dal lato in cui la linea lascia spazio.
+- "Primo tentativo su questa frase" compariva anche quando esisteva un record di una sessione
+  precedente: ora dice "Primo tentativo di questa sessione".
+- Nelle schede dei suoni un separatore andava a capo da solo.
+
+## Che cosa questi test non dicono
+
+- **Nessuna prova con persone.** L'usabilità è verificata su flussi e regole, non osservando utenti:
+  tempi, comprensione dei consigli e motivazione vanno misurati con chi usa l'app.
+- **Nessuna prova con VoiceOver reale.** I controlli riguardano l'albero di accessibilità e le regole
+  axe; una lettura completa con lo screen reader resta da fare a mano. Axe copre solo una parte dei
+  criteri WCAG.
+- **Funzioni di Claude verificate solo con risposte simulate** (consigli, frasi generate,
+  conversazione, riepilogo): durante lo sviluppo non era disponibile una chiave API. Il codice che
+  chiama Claude è coperto dai test del motore con un trasporto HTTP finto.
+- **La finestra Tauri non è pilotata dai test**: WebKit di Playwright è lo stesso motore di
+  rendering della WKWebView ma non la stessa applicazione (permesso del microfono, Portachiavi,
+  avvio del motore dalla shell restano verifiche manuali).
+- **Microfono vero non automatizzato**: nella catena reale la voce è sintetica e pulita; con voci
+  reali valgono i limiti dello scorer descritti in `phase0_decision.md`.
+
+## Come rieseguire
+
+```
+make lint          # ruff, pyright, tsc, eslint, clippy
+make test          # motore, logica dell'interfaccia, shell Rust
+make e2e           # interfaccia nel browser, Chromium e WebKit (prima volta: pnpm exec playwright install)
+make e2e-real      # catena reale; servono i modelli nella cache di Hugging Face
+make screenshots   # schermate di riferimento in marketing/screenshots
+```

@@ -16,6 +16,13 @@ export interface RecorderCallbacks {
   onAutoStop?: () => void;
 }
 
+/** Limits of one recording; the defaults are the drill's (src/config.ts AUDIO). */
+export interface RecorderLimits {
+  maxSeconds?: number;
+  /** Hands-free mode stops after this much silence. */
+  silenceMs?: number;
+}
+
 async function resample(samples: Float32Array, from: number, to: number): Promise<Float32Array> {
   if (from === to || samples.length === 0) return samples;
   const frames = Math.max(1, Math.round((samples.length * to) / from));
@@ -35,7 +42,12 @@ export class Recorder {
   private chunks: Float32Array[] = [];
   private inputRate = 0;
 
-  async start(handsFree: boolean, cb: RecorderCallbacks = {}): Promise<void> {
+  async start(
+    handsFree: boolean,
+    cb: RecorderCallbacks = {},
+    limits: RecorderLimits = {},
+  ): Promise<void> {
+    const maxSeconds = limits.maxSeconds ?? AUDIO.maxRecordSeconds;
     this.chunks = [];
     // Raw signal: echo cancellation and noise suppression would distort the phonemes.
     this.stream = await navigator.mediaDevices.getUserMedia({
@@ -53,7 +65,7 @@ export class Recorder {
     const node = new AudioWorkletNode(this.ctx, "accentforge-recorder");
     const detector = new SilenceDetector(
       AUDIO.silenceDbfs,
-      AUDIO.autoStopSilenceMs,
+      limits.silenceMs ?? AUDIO.autoStopSilenceMs,
       AUDIO.minSpeechMs,
     );
     let total = 0;
@@ -63,7 +75,7 @@ export class Recorder {
       this.chunks.push(chunk);
       total += chunk.length;
       cb.onLevel?.(rmsDbfs(chunk));
-      const tooLong = total / sampleRate >= AUDIO.maxRecordSeconds;
+      const tooLong = total / sampleRate >= maxSeconds;
       if (!stopped && (tooLong || (handsFree && detector.push(chunk, sampleRate)))) {
         stopped = true;
         cb.onAutoStop?.();

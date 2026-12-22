@@ -1,15 +1,261 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: ui-sans-serif, -apple-system, "SF Pro Text", system-ui, sans-serif;
+/*
+ * AccentForge design tokens.
+ *
+ * Every color is a semantic token with a light and a dark value: components use the Tailwind
+ * utilities generated below (bg-surface, text-ink-2, border-line…) and never a raw palette
+ * color, so both themes stay correct. The theme is chosen by src/lib/theme.ts, which sets
+ * data-theme="light|dark" on <html> (following the system unless the user overrides it).
+ *
+ * Score states (good / near / off) come in three roles each: the solid mark, a soft
+ * background and the ink readable on that background. A state is never shown by color alone:
+ * components pair it with an icon and a text label (WCAG 1.4.1).
+ */
+:root {
+  color-scheme: light;
+  --af-canvas: #f4f3fb;
+  --af-surface: #ffffff;
+  --af-sunken: #ecebf7;
+  --af-line: #d9d6ec;
+  --af-line-strong: #8782b3;
+  --af-ink: #1b1933;
+  --af-ink-2: #4f4c75;
+  --af-ink-3: #66638c;
+  --af-brand: #5746d9;
+  --af-brand-hover: #4737c2;
+  --af-brand-ink: #4636c0;
+  --af-brand-soft: #ebe8fd;
+  --af-on-brand: #ffffff;
+  --af-danger: #c52f47;
+  --af-good: #12805c;
+  --af-good-soft: #ddf5ea;
+  --af-good-ink: #0b5c41;
+  --af-near: #b86e00;
+  --af-near-soft: #fdefd3;
+  --af-near-ink: #7a4700;
+  --af-off: #c52f47;
+  --af-off-soft: #fde3e7;
+  --af-off-ink: #96152b;
+  --af-scrim: rgb(27 25 51 / 0.45);
+  --af-shadow-tint: rgb(87 70 217 / 0.35);
 }
 
-html,
-body,
-#root {
-  height: 100%;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --af-canvas: #0f0e1c;
+  --af-surface: #191830;
+  --af-sunken: #232141;
+  --af-line: #33315a;
+  --af-line-strong: #6f6ba8;
+  --af-ink: #efeefa;
+  --af-ink-2: #bdbadb;
+  --af-ink-3: #9c99c2;
+  --af-brand: #6a5ae6;
+  --af-brand-hover: #5a4ad6;
+  --af-brand-ink: #b6adff;
+  --af-brand-soft: #2a2758;
+  --af-on-brand: #ffffff;
+  --af-danger: #c93650;
+  --af-good: #34c796;
+  --af-good-soft: #0f3328;
+  --af-good-ink: #8eecc9;
+  --af-near: #f0b544;
+  --af-near-soft: #382a0b;
+  --af-near-ink: #f7d48b;
+  --af-off: #ff7d90;
+  --af-off-soft: #40141d;
+  --af-off-ink: #ffb4bf;
+  --af-scrim: rgb(0 0 0 / 0.6);
+  --af-shadow-tint: rgb(0 0 0 / 0.7);
 }
 
-body {
-  @apply bg-stone-50 text-stone-900 antialiased;
+@theme inline {
+  /* Only the tokens above are available as colors: the default Tailwind palette is removed. */
+  --color-*: initial;
+  --color-canvas: var(--af-canvas);
+  --color-surface: var(--af-surface);
+  --color-sunken: var(--af-sunken);
+  --color-line: var(--af-line);
+  --color-line-strong: var(--af-line-strong);
+  --color-ink: var(--af-ink);
+  --color-ink-2: var(--af-ink-2);
+  --color-ink-3: var(--af-ink-3);
+  --color-brand: var(--af-brand);
+  --color-brand-hover: var(--af-brand-hover);
+  --color-brand-ink: var(--af-brand-ink);
+  --color-brand-soft: var(--af-brand-soft);
+  --color-on-brand: var(--af-on-brand);
+  --color-danger: var(--af-danger);
+  --color-good: var(--af-good);
+  --color-good-soft: var(--af-good-soft);
+  --color-good-ink: var(--af-good-ink);
+  --color-near: var(--af-near);
+  --color-near-soft: var(--af-near-soft);
+  --color-near-ink: var(--af-near-ink);
+  --color-off: var(--af-off);
+  --color-off-soft: var(--af-off-soft);
+  --color-off-ink: var(--af-off-ink);
+  --color-scrim: var(--af-scrim);
+
+  /* System fonts only: the app works offline and its CSP forbids remote assets. */
+  --font-sans: ui-sans-serif, -apple-system, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  /* Rounded system face (SF Pro Rounded in the macOS WebView) for headings, scores, practice text. */
+  --font-display: ui-rounded, "SF Pro Rounded", ui-sans-serif, -apple-system, system-ui, sans-serif;
+  /* Faces with complete, well-drawn IPA; the SIL fonts are used when installed. */
+  --font-ipa:
+    "Charis SIL", "Doulos SIL", "Gentium Plus", "Lucida Grande", "Lucida Sans Unicode",
+    "Helvetica Neue", "DejaVu Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii follow hierarchy: controls < cards < the practice stage. */
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-stage: 1.75rem;
+
+  --shadow-stage: 0 28px 60px -36px var(--af-shadow-tint);
+  --shadow-pop: 0 18px 40px -18px var(--af-shadow-tint);
+
+  --animate-level-pulse: level-pulse 1.6s ease-in-out infinite;
+  --animate-rise: rise 0.28s ease-out both;
+  --animate-ring-fill: ring-fill 0.8s ease-out both;
+}
+
+@keyframes level-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The score gauge draws its arc from empty: --ring-length is the circumference (ScoreRing). */
+@keyframes ring-fill {
+  from {
+    stroke-dashoffset: var(--ring-length);
+  }
+}
+
+/* Base rules and component classes live in layers, so a utility class can always override them. */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--af-canvas);
+    color: var(--af-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--af-brand-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* The skip link is the first focusable element and only shows while focused. */
+  .skip-link {
+    position: absolute;
+    left: 0.75rem;
+    top: -4rem;
+    z-index: 50;
+    border-radius: var(--radius-control);
+    background-color: var(--af-brand);
+    color: var(--af-on-brand);
+    padding: 0.5rem 0.875rem;
+    font-weight: 600;
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* Word marks that do not rely on color: dashed = almost, wavy = to review. */
+  .mark-near {
+    text-decoration: underline dashed var(--af-near);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+
+  .mark-off {
+    text-decoration: underline wavy var(--af-off);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+
+  /* Drawer / sheet, built on the native modal <dialog> (focus stays inside, Esc closes). */
+  dialog.sheet {
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: 0;
+    background-color: var(--af-surface);
+    color: var(--af-ink);
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    height: min(88dvh, 46rem);
+    border-radius: var(--radius-stage) var(--radius-stage) 0 0;
+    box-shadow: var(--shadow-pop);
+  }
+
+  dialog.sheet::backdrop {
+    background-color: var(--af-scrim);
+  }
+
+  dialog.sheet[open] {
+    animation: sheet-up 0.22s ease-out both;
+  }
+
+  /* Slide only, no fade: the content keeps its full contrast from the first frame. */
+  @keyframes sheet-up {
+    from {
+      transform: translateY(32px);
+    }
+  }
+
+  @media (width >= 48rem) {
+    dialog.sheet {
+      inset: 0 0 0 auto;
+      width: min(30rem, 92vw);
+      height: 100%;
+      border-radius: var(--radius-stage) 0 0 var(--radius-stage);
+    }
+
+    dialog.sheet[open] {
+      animation-name: sheet-in;
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      transform: translateX(32px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

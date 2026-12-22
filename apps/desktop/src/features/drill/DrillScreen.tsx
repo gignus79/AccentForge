@@ -1,262 +1,497 @@
-import type { Accent, DrillAttemptResponse, SentencesResponse, UserSettings } from "@accentforge/contracts";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Recorder, type Recording } from "../../audio/recorder";
-import { Button, Card, Notice, Spinner } from "../../components/ui";
-import { TTS_SPEEDS } from "../../config";
-import { ApiError } from "../../lib/api";
+import type {
+  Accent,
+  DrillAttemptResponse,
+  SentencesResponse,
+  UserSettings,
+  UserSettingsUpdate,
+} from "@accentforge/contracts";
+import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { formatClock } from "../../audio/level";
+import type { Recording } from "../../audio/recorder";
+import { Drawer } from "../../components/Drawer";
+import { RecordButton } from "../../components/RecordButton";
+import {
+  BookIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ListIcon,
+  ShuffleIcon,
+  SpeakerIcon,
+  StopIcon,
+} from "../../components/icons";
+import { SCORE_TONES } from "../../components/score";
+import { useStatus } from "../../components/status";
+import {
+  Button,
+  Card,
+  EmptyState,
+  IconButton,
+  Kbd,
+  Notice,
+  PageHeader,
+  Segmented,
+  Skeleton,
+  Tag,
+} from "../../components/ui";
+import { AUDIO, SCORE, TTS_SPEEDS } from "../../config";
+import { TAB_STOP } from "../../lib/a11y";
 import { useApi } from "../../lib/apiContext";
-import { AUDIO_ERROR_MESSAGES } from "../../lib/text";
+import { getPracticeSet, usePracticeSet } from "../../lib/practice";
+import {
+  PRACTICE_GROUP,
+  type Selection,
+  type SentenceBook,
+  groupItems,
+  groupLabel,
+  neighbour,
+  positionOf,
+  randomOther,
+  resolveSelection,
+} from "../../lib/sentences";
+import type { ScreenProps } from "../../screens";
+import { SoundGuide } from "../guide/SoundGuide";
 import { CoachingPanel } from "./CoachingPanel";
 import { ScoreView } from "./ScoreView";
 import { SentencePicker } from "./SentencePicker";
+import { useAttempt, usePushToTalk } from "./useAttempt";
+import { useModelAudio } from "./useModelAudio";
 
-type Phase = "idle" | "recording" | "scoring";
+const ACCENTS = [
+  ["en-US", "Americano"],
+  ["en-GB", "Britannico"],
+] as const;
 
-/** Listen → record → colors → coaching (PRD §5.2, Phase 1 DoD). */
-export function DrillScreen({ modelsReady }: { modelsReady: boolean }) {
+const SPEEDS = TTS_SPEEDS.map((s) => [s, `${s}×`] as const);
+
+const STEPS = ["Ascolta", "Registra", "Feedback"] as const;
+
+/** Listen → record → colors → coaching (PRD §5.2). */
+export function DrillScreen({ modelsReady, asrReady }: ScreenProps) {
   const api = useApi();
+  const { announce } = useStatus();
   const [settings, setSettings] = useState<UserSettings | null>(null);
-  const [sentences, setSentences] = useState<SentencesResponse | null>(null);
-  const [target, setTarget] = useState("");
+  const [stored, setStored] = useState<SentencesResponse | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  // A targeted set prepared on another screen (recovery session, a sentence from the history)
+  // is what the drill opens on.
+  const practice = usePracticeSet();
+  const [picked, setPicked] = useState<Selection | null>(() => {
+    const first = getPracticeSet()?.sentences[0];
+    return first ? { text: first.text, groupId: PRACTICE_GROUP } : null;
+  });
   const [sessionId, setSessionId] = useState<number | null>(null);
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [level, setLevel] = useState(-Infinity);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ attempt: DrillAttemptResponse; recording: Recording } | null>(null);
-  const [modelBusy, setModelBusy] = useState(false);
-  const recorder = useRef(new Recorder());
-  const modelAudio = useRef(new Map<string, string>()); // text|accent|speed → object URL
+  const [result, setResult] = useState<{ attempt: DrillAttemptResponse; recording: Recording } | null>(
+    null,
+  );
+  const [practising, setPractising] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [listenedTo, setListenedTo] = useState<string | null>(null);
+  const stage = useRef<HTMLElement>(null);
+  const resultArea = useRef<HTMLDivElement>(null);
+  const sentenceId = useId();
+  const hintId = useId();
 
-  const loadSentences = useCallback(() => {
-    api.sentences().then(setSentences).catch(() => setError("Impossibile caricare le frasi."));
-  }, [api]);
+  const loadSentences = useCallback(
+    () =>
+      api
+        .sentences()
+        .then(setStored)
+        .catch(() => setLoadError("Non riesco a caricare le frasi.")),
+    [api],
+  );
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api
       .settings()
       .then((s) => setSettings(s.settings))
-      .catch(() => setError("Impossibile leggere le impostazioni."));
-    loadSentences();
+      .catch(() => setLoadError("Non riesco a leggere le impostazioni."));
+    void loadSentences();
   }, [api, loadSentences]);
 
-  // Until the user picks one, the first curated sentence.
-  const current = target || (sentences?.groups[0]?.sentences[0]?.text ?? "");
+  useEffect(load, [load]);
+
+  const reload = () => {
+    setLoadError(null);
+    load();
+  };
+
+  const sentences: SentenceBook | null = stored ? { ...stored, practice } : null;
+  const selection = sentences ? resolveSelection(sentences, picked) : null;
+  const current = selection?.text ?? "";
   const accent: Accent = settings?.accent ?? "en-US";
   const speed = settings?.tts_speed ?? 1;
+  const audio = useModelAudio(accent, speed);
 
-  const save = async (update: Partial<UserSettings>) => {
-    const res = await api.saveSettings(update);
-    setSettings(res.settings);
-  };
-
-  const selectTarget = (text: string) => {
-    setTarget(text);
-    setResult(null);
-    setError(null);
-  };
-
-  const playModel = async () => {
-    if (!current) return;
-    const key = `${current}|${accent}|${speed}`;
-    setModelBusy(true);
-    try {
-      let url = modelAudio.current.get(key);
-      if (!url) {
-        url = URL.createObjectURL(await api.tts(current, accent, speed));
-        modelAudio.current.set(key, url);
-      }
-      await new Audio(url).play();
-    } catch (e) {
-      setError(e instanceof ApiError && e.status === 503 ? "La voce modello si sta ancora caricando." : "Riproduzione non riuscita.");
-    } finally {
-      setModelBusy(false);
-    }
-  };
-
-  const stopAndScore = useCallback(async () => {
-    if (!recorder.current.active) return;
-    setPhase("scoring");
-    setLevel(-Infinity);
-    try {
-      const recording = await recorder.current.stop();
-      const out = await api.attempt(recording.wav, current, accent, sessionId);
-      if (out.ok) {
-        setSessionId(out.attempt.session_id);
-        setResult({ attempt: out.attempt, recording });
-      } else if ("audioError" in out) {
-        setError(AUDIO_ERROR_MESSAGES[out.audioError.code]);
-      } else if (out.status === 503) {
-        setError("Il modello di valutazione si sta ancora caricando: riprova tra qualche secondo.");
-      } else {
-        setError(`Valutazione non riuscita (${out.status}). ${out.message}`);
-      }
-    } catch {
-      setError("Valutazione non riuscita: il motore locale non risponde.");
-    } finally {
-      setPhase("idle");
-    }
-  }, [api, current, accent, sessionId]);
-
-  const startRecording = useCallback(
-    async (handsFree: boolean) => {
-      if (phase !== "idle" || !current) return;
-      setError(null);
-      try {
-        await recorder.current.start(handsFree, {
-          onLevel: setLevel,
-          onAutoStop: () => void stopAndScore(),
-        });
-        setPhase("recording");
-      } catch {
-        await recorder.current.cancel();
-        setError("Microfono non disponibile: controlla il permesso in Impostazioni di Sistema › Privacy › Microfono.");
-      }
+  const attempt = useAttempt({
+    text: current,
+    accent,
+    sessionId,
+    kind: "sentence",
+    onScored: (scored, recording) => {
+      setSessionId(scored.session_id);
+      setResult({ attempt: scored, recording });
+      setPractising(false);
+      const { overall_score: score, color } = scored.result;
+      announce(`Punteggio ${Math.round(score)} su ${SCORE.max}, ${SCORE_TONES[color].label}.`);
     },
-    [phase, current, stopAndScore],
+  });
+  const busy = attempt.phase !== "idle";
+
+  // Space records the sentence, unless the single-word loop (which has its own), the sentence
+  // list or the guide is open.
+  usePushToTalk(
+    modelsReady && current !== "" && !practising && !pickerOpen && !guideOpen,
+    () => {
+      audio.stop();
+      void attempt.start(false);
+    },
+    () => void attempt.stop(),
   );
 
-  // Push-to-talk: hold the space bar (ignored while typing).
+  // A new result may be below the fold: bring it into view.
+  const attemptId = result?.attempt.attempt_id;
   useEffect(() => {
-    const typing = (e: KeyboardEvent) =>
-      e.target instanceof HTMLElement && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName);
-    const down = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat || typing(e) || !modelsReady) return;
-      e.preventDefault();
-      void startRecording(false);
-    };
-    const up = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || typing(e)) return;
-      e.preventDefault();
-      void stopAndScore();
-    };
-    window.addEventListener("keydown", down);
-    window.addEventListener("keyup", up);
-    return () => {
-      window.removeEventListener("keydown", down);
-      window.removeEventListener("keyup", up);
-    };
-  }, [startRecording, stopAndScore, modelsReady]);
+    if (attemptId !== undefined) resultArea.current?.scrollIntoView({ block: "start" });
+  }, [attemptId]);
+
+  const select = (next: Selection) => {
+    setPicked(next);
+    setResult(null);
+    setPractising(false);
+    setPickerOpen(false);
+    setGuideOpen(false);
+    attempt.clearError();
+    audio.stop();
+  };
+
+  /** From the guide: open the curated sentences of a sound. */
+  const practiseGroup = (groupId: string) => {
+    const first = sentences ? groupItems(sentences, groupId)[0] : undefined;
+    if (first) select({ text: first.text, groupId });
+  };
+
+  const move = (step: 1 | -1) => {
+    if (!sentences || !selection) return;
+    const text = neighbour(sentences, selection.groupId, selection.text, step);
+    if (text) select({ text, groupId: selection.groupId });
+  };
+
+  const shuffle = () => {
+    if (!sentences || !selection) return;
+    const text = randomOther(sentences, selection.groupId, selection.text);
+    if (text) select({ text, groupId: selection.groupId });
+  };
+
+  const save = async (update: UserSettingsUpdate) => {
+    try {
+      setSettings((await api.saveSettings(update)).settings);
+    } catch {
+      announce("Non sono riuscito a salvare la scelta.", { tone: "error", visible: true });
+    }
+  };
+
+  const listen = async () => {
+    if (await audio.play(current)) setListenedTo(current);
+  };
+
+  const record = () => {
+    audio.stop();
+    void attempt.start(true);
+  };
+
+  const retry = () => {
+    stage.current?.scrollIntoView({ block: "start" });
+    record();
+  };
 
   if (!settings || !sentences) {
-    return error ? <Notice tone="error">{error}</Notice> : <Spinner label="Caricamento…" />;
+    return (
+      <>
+        <PageHeader title="Allenamento" />
+        {loadError ? (
+          <div className="space-y-4">
+            <Notice tone="error">{loadError}</Notice>
+            <Button variant="primary" onClick={reload}>
+              Riprova
+            </Button>
+          </div>
+        ) : (
+          <div role="status" className="space-y-5">
+            <span className="sr-only">Caricamento…</span>
+            <Skeleton radius="stage" className="h-80 w-full" />
+          </div>
+        )}
+      </>
+    );
   }
 
+  const label = selection ? groupLabel(sentences, selection.groupId) : "";
+  const level = selection
+    ? groupItems(sentences, selection.groupId).find((it) => it.text === current)?.level
+    : null;
+  const position = selection ? positionOf(sentences, selection) : null;
+  const alone = (position?.total ?? 0) < 2;
+  const modelState = audio.state?.text === current ? audio.state.status : null;
+  const step = busy ? 2 : result ? 3 : listenedTo === current ? 2 : 1;
+
   return (
-    <div className="space-y-5">
-      <Card
-        title="Frase"
+    <>
+      <PageHeader
+        title="Allenamento"
+        description="Ascolta la frase, ripetila ad alta voce e guarda quali suoni rifinire."
         actions={
-          <div className="flex items-center gap-2">
+          <>
             <Segmented
+              label="Accento"
               value={accent}
-              options={[
-                ["en-US", "US"],
-                ["en-GB", "UK"],
-              ]}
+              options={ACCENTS}
               onChange={(a) => void save({ accent: a })}
             />
             <Segmented
+              label="Velocità della voce modello"
               value={speed}
-              options={TTS_SPEEDS.map((s) => [s, `${s}×`] as const)}
+              options={SPEEDS}
               onChange={(s) => void save({ tts_speed: s })}
             />
-          </div>
+            <Button size="sm" icon={<BookIcon size={16} />} onClick={() => setGuideOpen(true)}>
+              Guida ai suoni
+            </Button>
+          </>
         }
-      >
-        <SentencePicker
-          sentences={sentences}
-          selected={current}
-          onSelect={selectTarget}
-          onSentencesChanged={loadSentences}
-        />
-      </Card>
+      />
 
-      <Card>
-        <p className="mb-4 text-2xl leading-snug font-medium">{current || "Scegli una frase"}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button onClick={() => void playModel()} disabled={!current || modelBusy || !modelsReady}>
-            {modelBusy ? <Spinner /> : "▶"} Ascolta
-          </Button>
-          {phase === "recording" ? (
-            <Button variant="danger" onClick={() => void stopAndScore()}>
-              ■ Stop
-            </Button>
-          ) : (
+      {selection ? (
+        <section
+          ref={stage}
+          aria-labelledby={sentenceId}
+          className="scroll-mt-4 rounded-stage border border-line bg-surface p-5 shadow-stage md:p-8"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <ol aria-label="Passaggi" className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
+              {STEPS.map((label, i) => {
+                const n = i + 1;
+                const done = n < step;
+                const active = n === step;
+                return (
+                  <li
+                    key={label}
+                    aria-current={active ? "step" : undefined}
+                    className="flex items-center gap-1.5"
+                  >
+                    {i > 0 && <span aria-hidden="true" className="h-px w-3 bg-line-strong sm:w-6" />}
+                    <span
+                      aria-hidden="true"
+                      className={`flex size-6 items-center justify-center rounded-full text-xs font-bold ${
+                        active
+                          ? "bg-brand text-on-brand"
+                          : done
+                            ? "bg-brand-soft text-brand-ink"
+                            : "bg-sunken text-ink-2"
+                      }`}
+                    >
+                      {done ? <CheckIcon size={13} strokeWidth={3} /> : n}
+                    </span>
+                    <span className={active ? "font-semibold" : "text-ink-2"}>
+                      {label}
+                      {done && <span className="sr-only"> (fatto)</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
             <Button
-              variant="primary"
-              onClick={() => void startRecording(true)}
-              disabled={!current || phase !== "idle" || !modelsReady}
+              size="sm"
+              variant="soft"
+              icon={<ListIcon size={16} />}
+              disabled={busy}
+              onClick={() => setPickerOpen(true)}
             >
-              ● Registra
+              Scegli frase
             </Button>
-          )}
-          {phase === "recording" && <LevelMeter dbfs={level} />}
-          {phase === "scoring" && <Spinner label="Valutazione…" />}
-          {phase === "idle" && (
-            <span className="text-sm text-stone-500">
-              oppure tieni premuto <kbd className="rounded bg-stone-200 px-1.5 py-0.5 text-xs">Spazio</kbd>
-            </span>
-          )}
-        </div>
-        {!modelsReady && <p className="mt-3 text-sm text-stone-500">Attendi il caricamento dei modelli…</p>}
-        {error && (
-          <div className="mt-4">
-            <Notice tone="warn">{error}</Notice>
           </div>
-        )}
-      </Card>
+
+          <div className="mt-8 flex flex-col items-center text-center">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {label && <Tag tone={selection.groupId === PRACTICE_GROUP ? "brand" : "neutral"}>{label}</Tag>}
+              {level && <Tag>Livello {level}</Tag>}
+            </div>
+            <h2 id={sentenceId} className="sr-only">
+              Frase da pronunciare
+            </h2>
+            <p
+              lang="en"
+              className="mt-4 max-w-[22ch] font-display text-[clamp(1.75rem,1.1rem+2.6vw,2.75rem)] leading-[1.15] font-semibold text-balance sm:max-w-[26ch]"
+            >
+              {current}
+            </p>
+
+            <div className="mt-5 flex items-center gap-1">
+              <IconButton
+                label="Frase precedente"
+                icon={<ChevronLeftIcon />}
+                disabled={busy || alone}
+                onClick={() => move(-1)}
+              />
+              <span className="min-w-16 text-sm text-ink-2 tabular-nums">
+                {position ? `${position.index} di ${position.total}` : ""}
+              </span>
+              <IconButton
+                label="Frase successiva"
+                icon={<ChevronRightIcon />}
+                disabled={busy || alone}
+                onClick={() => move(1)}
+              />
+              <IconButton
+                label="Frase a caso"
+                icon={<ShuffleIcon />}
+                disabled={busy || alone}
+                onClick={shuffle}
+              />
+            </div>
+          </div>
+
+          <div className="mt-8 flex items-start justify-center gap-8 sm:gap-12">
+            <Control caption={modelState === "playing" ? "Ferma" : "Ascolta"}>
+              <button
+                type="button"
+                tabIndex={TAB_STOP}
+                aria-label={modelState === "playing" ? "Ferma la voce modello" : "Ascolta la voce modello"}
+                disabled={!modelsReady || busy || modelState === "loading"}
+                onClick={() => (modelState === "playing" ? audio.stop() : void listen())}
+                className="inline-flex size-16 items-center justify-center rounded-full border border-line-strong bg-surface text-brand-ink transition-colors hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {modelState === "loading" ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-6 animate-spin rounded-full border-[3px] border-line border-t-brand"
+                  />
+                ) : modelState === "playing" ? (
+                  <StopIcon size={26} />
+                ) : (
+                  <SpeakerIcon size={28} />
+                )}
+              </button>
+            </Control>
+            <Control
+              caption={
+                attempt.phase === "recording" ? (
+                  <span className="tabular-nums">
+                    {formatClock(attempt.elapsedMs)} di {formatClock(AUDIO.maxRecordSeconds * 1000)}
+                  </span>
+                ) : attempt.phase === "scoring" ? (
+                  "Valutazione…"
+                ) : (
+                  "Registra"
+                )
+              }
+            >
+              <RecordButton
+                state={
+                  attempt.phase === "recording" ? "recording" : attempt.phase === "scoring" ? "busy" : "idle"
+                }
+                level={attempt.level}
+                disabled={!modelsReady || practising}
+                describedBy={hintId}
+                onStart={record}
+                onStop={() => void attempt.stop()}
+              />
+            </Control>
+          </div>
+
+          <p id={hintId} className="mt-5 text-center text-sm text-ink-2">
+            {attempt.phase === "recording" ? (
+              "Leggi la frase: mi fermo da solo quando smetti di parlare."
+            ) : (
+              <>
+                Puoi anche tenere premuto <Kbd>Spazio</Kbd> mentre parli e rilasciarlo alla fine.
+              </>
+            )}
+          </p>
+
+          {(!modelsReady || attempt.error || audio.error) && (
+            <div className="mx-auto mt-5 max-w-xl space-y-3">
+              {!modelsReady && (
+                <Notice>Sto caricando i modelli: tra poco puoi ascoltare e registrare.</Notice>
+              )}
+              {attempt.error && <Notice tone="warn">{attempt.error}</Notice>}
+              {audio.error && <Notice tone="warn">{audio.error}</Notice>}
+            </div>
+          )}
+        </section>
+      ) : (
+        <EmptyState
+          icon={<ListIcon />}
+          title="Nessuna frase da allenare"
+          action={
+            <Button variant="primary" onClick={() => setPickerOpen(true)}>
+              Aggiungi una frase
+            </Button>
+          }
+        >
+          Incolla un testo in inglese e allenati sulle frasi che ti servono davvero.
+        </EmptyState>
+      )}
 
       {result && (
-        <>
-          <Card title="Risultato">
-            <ScoreView attempt={result.attempt} recording={result.recording} onPlayModel={() => void playModel()} />
+        <div
+          ref={resultArea}
+          className="mt-6 grid scroll-mt-4 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+        >
+          <Card title="Il tuo risultato">
+            <ScoreView
+              key={result.attempt.attempt_id}
+              attempt={result.attempt}
+              recording={result.recording}
+              accent={accent}
+              audio={audio}
+              sessionId={sessionId}
+              modelsReady={modelsReady}
+              asrReady={asrReady}
+              busy={busy}
+              practising={practising}
+              onPractise={setPractising}
+              onSession={setSessionId}
+              onRetry={retry}
+              onNext={alone ? null : () => move(1)}
+            />
           </Card>
-          <Card title="Coaching">
+          <Card title="I consigli di Claude">
             <CoachingPanel key={result.attempt.attempt_id} attemptId={result.attempt.attempt_id} />
           </Card>
-        </>
+        </div>
       )}
-    </div>
+
+      <Drawer open={pickerOpen} onClose={() => setPickerOpen(false)} title="Scegli una frase">
+        {pickerOpen && (
+          <SentencePicker
+            sentences={sentences}
+            accent={accent}
+            selected={selection}
+            onSelect={select}
+            onSentencesChanged={loadSentences}
+          />
+        )}
+      </Drawer>
+
+      <Drawer open={guideOpen} onClose={() => setGuideOpen(false)} title="Guida ai suoni">
+        {guideOpen && (
+          <SoundGuide accent={accent} audio={audio} modelsReady={modelsReady} onPractise={practiseGroup} />
+        )}
+      </Drawer>
+    </>
   );
 }
 
-function Segmented<T extends string | number>({
-  value,
-  options,
-  onChange,
-}: {
-  value: T;
-  options: readonly (readonly [T, string])[];
-  onChange: (v: T) => void;
-}) {
+/** A round control with its caption underneath (the control itself carries the accessible name). */
+function Control({ caption, children }: { caption: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex rounded-lg bg-stone-100 p-0.5">
-      {options.map(([v, label]) => (
-        <button
-          key={String(v)}
-          type="button"
-          onClick={() => onChange(v)}
-          className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
-            v === value ? "bg-white shadow-sm" : "text-stone-500 hover:text-stone-900"
-          }`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** Live input level, so the user sees the microphone is working. */
-function LevelMeter({ dbfs }: { dbfs: number }) {
-  const floor = -60;
-  const pct = Number.isFinite(dbfs) ? Math.max(0, Math.min(100, ((dbfs - floor) / -floor) * 100)) : 0;
-  return (
-    <div className="flex items-center gap-2 text-sm text-rose-700">
-      <span className="size-2.5 animate-pulse rounded-full bg-rose-600" />
-      <div className="h-2 w-40 overflow-hidden rounded-full bg-stone-200">
-        <div className="h-full bg-rose-500 transition-[width] duration-75" style={{ width: `${pct}%` }} />
-      </div>
+    <div className="flex w-28 flex-col items-center gap-2.5">
+      <div className="flex h-24 items-center justify-center">{children}</div>
+      <span aria-hidden="true" className="text-sm font-medium text-ink-2">
+        {caption}
+      </span>
     </div>
   );
 }

@@ -1,15 +1,21 @@
 import type { ComponentStatus } from "@accentforge/contracts";
-import { useContext, useEffect, useMemo, useState } from "react";
-import { Button, Notice, Spinner } from "./components/ui";
+import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Brand, BrandMark } from "./components/BrandMark";
+import { MoonIcon, SunIcon, WarningIcon } from "./components/icons";
+import { StatusProvider } from "./components/status";
+import { Button, IconButton, Notice, Spinner } from "./components/ui";
 import { ENGINE } from "./config";
-import { DrillScreen } from "./features/drill/DrillScreen";
-import { SettingsScreen } from "./features/settings/SettingsScreen";
+import { ModelsSetup } from "./features/models/ModelsSetup";
+import { TAB_STOP } from "./lib/a11y";
 import { makeApi } from "./lib/api";
 import { ApiContext } from "./lib/apiContext";
 import { type EngineConnection, connectionOf, engineStatus, restartEngine } from "./lib/engine";
-import { componentLabel, drillReady } from "./lib/text";
+import { hrefFor, useHashPath } from "./lib/route";
+import { componentLabel, componentReady, drillReady } from "./lib/text";
+import { setThemeMode, useResolvedTheme } from "./lib/theme";
+import { SCREENS, screenForPath } from "./screens";
 
-type Tab = "drill" | "settings";
+const APP_NAME = "AccentForge";
 
 /** Waits for the Tauri shell to report the engine's port and token. */
 function useEngine() {
@@ -48,71 +54,169 @@ export default function App() {
 
   if (failure) {
     return (
-      <Centered>
-        <Notice tone="error">
-          <p className="font-medium">Il motore locale non è partito.</p>
-          <p className="mt-1 font-mono text-xs">{failure}</p>
+      <StartUp title="Il motore locale non è partito">
+        <Notice tone="error" className="w-full text-left">
+          <p>AccentForge valuta la pronuncia con un motore che gira su questo Mac. Non ha risposto:</p>
+          <p className="mt-2 font-mono text-xs break-words">{failure}</p>
         </Notice>
         <Button variant="primary" onClick={() => void retry()}>
           Riprova
         </Button>
-      </Centered>
+      </StartUp>
     );
   }
   if (!api) {
     return (
-      <Centered>
+      <StartUp title="Avvio in corso">
         <Spinner label="Avvio del motore locale…" />
-      </Centered>
+      </StartUp>
     );
   }
   return (
     <ApiContext.Provider value={api}>
-      <Shell />
+      <StatusProvider>
+        <Shell />
+      </StatusProvider>
     </ApiContext.Provider>
   );
 }
 
-function Centered({ children }: { children: React.ReactNode }) {
-  return <div className="flex h-full flex-col items-center justify-center gap-4 p-8">{children}</div>;
+/** Full-window state shown before the shell exists (engine starting or failed). */
+function StartUp({ title, children }: { title: string; children: ReactNode }) {
+  useEffect(() => {
+    document.title = APP_NAME;
+  }, []);
+  return (
+    <main className="flex h-full flex-col items-center justify-center p-6">
+      <div className="flex w-full max-w-md flex-col items-center gap-5 text-center">
+        <BrandMark size={56} />
+        <h1 className="font-display text-2xl font-bold tracking-tight">{title}</h1>
+        {children}
+      </div>
+    </main>
+  );
 }
 
 function Shell() {
-  const [tab, setTab] = useState<Tab>("drill");
-  const components = useModelStatus();
-  const ready = components !== null && drillReady(components);
+  const screen = screenForPath(useHashPath());
+  const { components, refresh } = useModelStatus();
+  const modelsReady = components !== null && drillReady(components);
+  const main = useRef<HTMLElement>(null);
+  const shown = useRef(screen.id);
+  const Screen = screen.component;
+
+  useEffect(() => {
+    document.title = `${screen.label} – ${APP_NAME}`;
+    if (shown.current === screen.id) return;
+    shown.current = screen.id;
+    // Navigation: the new screen is read from its top, and Tab continues from there.
+    main.current?.scrollTo({ top: 0 });
+    main.current?.focus();
+  }, [screen.id, screen.label]);
+
+  const status = components && !modelsReady ? <ModelStatus components={components} /> : null;
 
   return (
-    <div className="flex h-full flex-col">
-      <header className="flex items-center gap-6 border-b border-stone-200 bg-white/80 px-6 py-3 backdrop-blur">
-        <h1 className="text-lg font-semibold tracking-tight">AccentForge</h1>
-        <nav className="flex gap-1">
-          {(
-            [
-              ["drill", "Drill"],
-              ["settings", "Impostazioni"],
-            ] as const
-          ).map(([id, label]) => (
-            <Button key={id} variant={tab === id ? "primary" : "ghost"} onClick={() => setTab(id)}>
-              {label}
-            </Button>
-          ))}
-        </nav>
-        <div className="ml-auto">{components && !ready && <ModelBanner components={components} />}</div>
-      </header>
-      <main className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-4xl p-6">
-          {tab === "drill" ? <DrillScreen modelsReady={ready} /> : <SettingsScreen />}
+    <div className="flex h-full flex-col-reverse md:flex-row">
+      <a
+        className="skip-link"
+        href="#contenuto"
+        tabIndex={TAB_STOP}
+        onClick={(e) => {
+          e.preventDefault(); // the hash is the router's: move focus without touching it
+          main.current?.focus();
+        }}
+      >
+        Vai al contenuto
+      </a>
+
+      {/* One navigation: a tab bar under the content on narrow windows, a side bar from md. */}
+      <nav
+        aria-label="Sezioni"
+        className="z-10 shrink-0 border-t border-line bg-surface md:flex md:w-28 md:flex-col md:border-t-0 md:border-r lg:w-60"
+      >
+        <div className="hidden pt-6 pb-5 md:flex md:justify-center lg:justify-start lg:px-5">
+          <Brand size={32} nameClassName="md:max-lg:sr-only" />
         </div>
-      </main>
+        <ul className="flex md:flex-col md:gap-1 md:px-1.5 lg:px-3">
+          {SCREENS.map((s) => {
+            const active = s.id === screen.id;
+            const Icon = s.icon;
+            return (
+              <li key={s.id} className="min-w-0 flex-1 md:flex-none">
+                <a
+                  href={hrefFor(s.path)}
+                  tabIndex={TAB_STOP}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex flex-col items-center gap-1 px-1 py-2 text-xs md:rounded-control md:py-2.5 lg:flex-row lg:gap-3 lg:px-3 lg:text-[0.9375rem] ${
+                    active
+                      ? "font-semibold text-brand-ink md:bg-brand-soft"
+                      : "font-medium text-ink-2 hover:text-ink md:hover:bg-sunken"
+                  }`}
+                >
+                  <span
+                    className={`flex h-7 w-14 items-center justify-center rounded-full md:h-6 md:w-6 ${
+                      active ? "bg-brand-soft md:bg-transparent" : ""
+                    }`}
+                  >
+                    <Icon size={22} />
+                  </span>
+                  <span className="max-w-full truncate">{s.label}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-auto hidden flex-col items-center gap-3 p-3 md:flex lg:flex-row lg:justify-between lg:px-4">
+          <div className="min-w-0">{status}</div>
+          <ThemeToggle />
+        </div>
+      </nav>
+
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between gap-3 border-b border-line bg-surface py-2 pr-2 pl-4 md:hidden">
+          <Brand size={28} />
+          <div className="flex min-w-0 items-center gap-2">
+            {status}
+            <ThemeToggle />
+          </div>
+        </header>
+        <main
+          id="contenuto"
+          ref={main}
+          tabIndex={-1}
+          className="min-h-0 flex-1 overflow-y-auto scroll-smooth outline-none"
+        >
+          <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-8">
+            {components && <ModelsSetup components={components} onStarted={refresh} />}
+            <Screen modelsReady={modelsReady} asrReady={componentReady(components, "asr")} />
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
 
-/** Polls /health while the models load (PRD §2.2). */
-function useModelStatus(): ComponentStatus[] | null {
+/** Quick switch between light and dark; "follow the system" is in the settings. */
+function ThemeToggle() {
+  const next = useResolvedTheme() === "dark" ? "light" : "dark";
+  return (
+    <IconButton
+      label={next === "dark" ? "Passa al tema scuro" : "Passa al tema chiaro"}
+      icon={next === "dark" ? <MoonIcon /> : <SunIcon />}
+      onClick={() => setThemeMode(next)}
+    />
+  );
+}
+
+/**
+ * Polls /health while the models load (PRD §2.2). Polling stops once every model is ready or
+ * failed; `refresh` starts it again (after a download or a new attempt to load).
+ */
+function useModelStatus(): { components: ComponentStatus[] | null; refresh: () => void } {
   const api = useContext(ApiContext);
   const [components, setComponents] = useState<ComponentStatus[] | null>(null);
+  const [round, setRound] = useState(0);
   useEffect(() => {
     if (!api) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -133,19 +237,37 @@ function useModelStatus(): ComponentStatus[] | null {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [api]);
-  return components;
+  }, [api, round]);
+  const refresh = useCallback(() => setRound((n) => n + 1), []);
+  return { components, refresh };
 }
 
-function ModelBanner({ components }: { components: ComponentStatus[] }) {
+/** Small, out of the way: which models are still loading, or which one is missing. */
+function ModelStatus({ components }: { components: ComponentStatus[] }) {
   const pending = components.filter((c) => c.status !== "ready");
   const failed = pending.filter((c) => c.status === "error" || c.status === "not_downloaded");
+  const names = (failed.length > 0 ? failed : pending).map(componentLabel).join(", ");
+  const layout = "flex items-center gap-2 text-xs md:flex-col md:text-center lg:flex-row lg:text-left";
+
   if (failed.length > 0) {
     return (
-      <span className="text-sm text-rose-700">
-        Modello non disponibile: {failed.map(componentLabel).join(", ")}
-      </span>
+      <p role="status" title={names} className={`${layout} font-medium text-off-ink`}>
+        <WarningIcon size={16} className="shrink-0" />
+        <span>
+          Modello non disponibile<span className="md:max-lg:sr-only">: {names}</span>
+        </span>
+      </p>
     );
   }
-  return <Spinner label={`Caricamento modelli: ${pending.map(componentLabel).join(", ")}…`} />;
+  return (
+    <p role="status" title={names} className={`${layout} text-ink-2`}>
+      <span
+        aria-hidden="true"
+        className="size-3.5 shrink-0 animate-spin rounded-full border-2 border-line border-t-brand"
+      />
+      <span>
+        Carico i modelli<span className="sr-only">: {names}</span>…
+      </span>
+    </p>
+  );
 }

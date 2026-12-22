@@ -1,0 +1,1864 @@
+{
+ "tips": [
+  {
+   "id": "th-voiceless",
+   "expected": [
+    "θ"
+   ],
+   "title_it": "TH sorda /θ/ di think",
+   "keyword": "think",
+   "how_it": "Appoggia la punta della lingua contro il bordo dei denti superiori (può sporgere appena) e soffia: l'aria esce tra lingua e denti, senza voce.",
+   "italian_trap_it": "In italiano questo suono non esiste: di solito diventa /t/ (three suona come tree), /s/ (think come sink) oppure /f/.",
+   "check_it": "Devi poter prolungare il suono per due secondi, come un soffio. Se si interrompe subito hai fatto una T.",
+   "minimal_pairs": [
+    [
+     "think",
+     "sink"
+    ],
+    [
+     "three",
+     "tree"
+    ],
+    [
+     "thin",
+     "tin"
+    ],
+    [
+     "thought",
+     "taught"
+    ],
+    [
+     "path",
+     "pass"
+    ]
+   ],
+   "practice_words": [
+    "think",
+    "three",
+    "thanks",
+    "month",
+    "both",
+    "nothing"
+   ],
+   "group_id": "th",
+   "deletion_note_it": "La TH è sparita. Fermati un istante con la lingua tra i denti e lascia uscire il soffio prima di proseguire.",
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "t",
+      "d",
+      "ɾ",
+      "ts"
+     ],
+     "note_it": "Hai fatto una T: la lingua ha chiuso il passaggio dell'aria e si è staccata di scatto. Tienila ferma contro i denti e fai uscire un soffio continuo."
+    },
+    {
+     "detected": [
+      "s",
+      "z",
+      "ʃ"
+     ],
+     "note_it": "Hai fatto una S: la lingua è rimasta dietro i denti. Portala più avanti, fino a toccare il bordo dei denti superiori."
+    },
+    {
+     "detected": [
+      "f",
+      "v"
+     ],
+     "note_it": "Hai fatto una F: hai usato il labbro inferiore. Tieni fermo il labbro e lavora solo con la punta della lingua."
+    }
+   ]
+  },
+  {
+   "id": "th-voiced",
+   "expected": [
+    "ð"
+   ],
+   "title_it": "TH sonora /ð/ di this",
+   "keyword": "this",
+   "how_it": "Stessa posizione della TH di think, punta della lingua contro i denti superiori, ma con la voce: appoggia due dita sulla gola e senti la vibrazione.",
+   "italian_trap_it": "Diventa quasi sempre /d/ (this suona come dis) oppure /z/. È il suono di the, this, that, they: lo incontri in ogni frase.",
+   "check_it": "Prova a tenerlo a lungo: deve ronzare. Una D non si può prolungare.",
+   "minimal_pairs": [
+    [
+     "then",
+     "den"
+    ],
+    [
+     "they",
+     "day"
+    ],
+    [
+     "those",
+     "doze"
+    ],
+    [
+     "breathe",
+     "breeze"
+    ],
+    [
+     "worthy",
+     "wordy"
+    ]
+   ],
+   "practice_words": [
+    "this",
+    "that",
+    "the",
+    "mother",
+    "other",
+    "weather"
+   ],
+   "group_id": "th",
+   "deletion_note_it": "La TH è sparita. Anche in parole brevi come the e this la lingua deve arrivare ai denti.",
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "d",
+      "t",
+      "ɾ"
+     ],
+     "note_it": "Hai fatto una D: la lingua ha battuto dietro i denti. Appoggiala più avanti e non interrompere il suono, deve poter durare."
+    },
+    {
+     "detected": [
+      "z",
+      "s"
+     ],
+     "note_it": "Hai fatto una S sonora: la lingua è troppo indietro. Falla avanzare fino a toccare i denti."
+    },
+    {
+     "detected": [
+      "v",
+      "f"
+     ],
+     "note_it": "Hai usato il labbro inferiore, come per una V. Il labbro resta fermo: lavora con la punta della lingua."
+    }
+   ]
+  },
+  {
+   "id": "short-i",
+   "expected": [
+    "ɪ",
+    "ᵻ"
+   ],
+   "title_it": "I breve /ɪ/ di ship",
+   "keyword": "ship",
+   "how_it": "Vocale breve e rilassata, a metà strada tra la I e la E italiane: mandibola un po' più aperta che per la I, labbra morbide, nessun sorriso.",
+   "italian_trap_it": "La I italiana è tesa e corrisponde alla I lunga inglese: così ship diventa sheep, live diventa leave, this diventa these.",
+   "check_it": "Di' la I italiana, poi lascia cadere appena la mandibola e rilassa le guance: quello è il suono.",
+   "minimal_pairs": [
+    [
+     "ship",
+     "sheep"
+    ],
+    [
+     "live",
+     "leave"
+    ],
+    [
+     "sit",
+     "seat"
+    ],
+    [
+     "bit",
+     "beat"
+    ],
+    [
+     "fill",
+     "feel"
+    ]
+   ],
+   "practice_words": [
+    "this",
+    "it",
+    "six",
+    "big",
+    "city",
+    "minute"
+   ],
+   "group_id": "ih_ee",
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "i",
+      "iː",
+      "j"
+     ],
+     "note_it": "Hai fatto una I italiana, troppo tesa e chiusa. Rilassa le labbra, apri appena la mandibola e accorcia il suono."
+    },
+    {
+     "detected": [
+      "ɛ",
+      "e",
+      "eɪ",
+      "æ"
+     ],
+     "note_it": "Sei sceso troppo verso la E. Chiudi leggermente la bocca: il suono sta tra I ed E."
+    }
+   ]
+  },
+  {
+   "id": "long-i",
+   "expected": [
+    "iː",
+    "i"
+   ],
+   "title_it": "I lunga /iː/ di sheep",
+   "keyword": "sheep",
+   "how_it": "Vocale lunga e tesa: labbra tirate come in un sorriso, lingua alta e in avanti. Dura più di una I italiana.",
+   "italian_trap_it": "Viene pronunciata troppo corta, e allora leave si confonde con live e seat con sit. La lunghezza fa parte del suono.",
+   "check_it": "Sorridi mentre la pronunci e contala mentalmente per due tempi.",
+   "minimal_pairs": [
+    [
+     "sheep",
+     "ship"
+    ],
+    [
+     "leave",
+     "live"
+    ],
+    [
+     "seat",
+     "sit"
+    ],
+    [
+     "feel",
+     "fill"
+    ],
+    [
+     "heat",
+     "hit"
+    ]
+   ],
+   "practice_words": [
+    "see",
+    "need",
+    "people",
+    "these",
+    "teacher",
+    "week"
+   ],
+   "group_id": "ih_ee",
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "ɪ",
+      "ᵻ",
+      "ɛ",
+      "e"
+     ],
+     "note_it": "Era troppo breve o troppo rilassata. Tendi le labbra in un sorriso e allunga la vocale."
+    }
+   ]
+  },
+  {
+   "id": "trap",
+   "expected": [
+    "æ",
+    "a"
+   ],
+   "title_it": "/æ/ di cat",
+   "keyword": "cat",
+   "how_it": "Apri bene la mandibola come per una A e intanto tira gli angoli della bocca come per una E: la lingua resta bassa e in avanti.",
+   "italian_trap_it": "Gli italiani la chiudono in una E (bad suona come bed, man come men) oppure la pronunciano come una A piena e arretrata.",
+   "check_it": "Metti due dita tra i denti: la bocca deve restare così aperta mentre sorridi.",
+   "minimal_pairs": [
+    [
+     "bad",
+     "bed"
+    ],
+    [
+     "man",
+     "men"
+    ],
+    [
+     "cat",
+     "cut"
+    ],
+    [
+     "hat",
+     "hut"
+    ],
+    [
+     "sad",
+     "said"
+    ]
+   ],
+   "practice_words": [
+    "cat",
+    "black",
+    "happy",
+    "family",
+    "thanks",
+    "matter"
+   ],
+   "group_id": "ae_uh",
+   "deletion_note_it": null,
+   "accent_notes_it": {
+    "en-GB": "Nell'inglese britannico di oggi questa vocale è più aperta, vicina a una A italiana breve: l'importante è non chiuderla in una E."
+   },
+   "confusion": [
+    {
+     "detected": [
+      "ɛ",
+      "e",
+      "eɪ",
+      "ɪ"
+     ],
+     "note_it": "Era una E: la bocca è rimasta troppo chiusa. Fai scendere la mandibola, come per una A."
+    },
+    {
+     "detected": [
+      "ʌ",
+      "ɑː",
+      "ɑ",
+      "ɐ",
+      "ə",
+      "ɒ"
+     ],
+     "note_it": "Era troppo arretrata e centrale. Porta la lingua in avanti e allarga gli angoli della bocca."
+    }
+   ]
+  },
+  {
+   "id": "strut",
+   "expected": [
+    "ʌ"
+   ],
+   "title_it": "/ʌ/ di cut",
+   "keyword": "cut",
+   "how_it": "Vocale breve e centrale: bocca semiaperta e rilassata, labbra neutre, lingua al centro. Somiglia a una A italiana corta e spenta.",
+   "italian_trap_it": "La grafia inganna: si scrive con U oppure O (bus, love, money, country) e viene letta come U o come O. Il suono non è né l'una né l'altra.",
+   "check_it": "Nessun arrotondamento delle labbra: se le labbra si muovono in avanti stai facendo una O o una U.",
+   "minimal_pairs": [
+    [
+     "cut",
+     "cat"
+    ],
+    [
+     "luck",
+     "lock"
+    ],
+    [
+     "cup",
+     "cop"
+    ],
+    [
+     "bus",
+     "boss"
+    ],
+    [
+     "fun",
+     "fan"
+    ]
+   ],
+   "practice_words": [
+    "but",
+    "much",
+    "love",
+    "money",
+    "Monday",
+    "country"
+   ],
+   "group_id": "ae_uh",
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "ɒ",
+      "ɔ",
+      "ɔː",
+      "o",
+      "oʊ",
+      "əʊ"
+     ],
+     "note_it": "Era una O: hai arrotondato le labbra. Tienile neutre e apri la bocca senza spingerle in avanti."
+    },
+    {
+     "detected": [
+      "u",
+      "uː",
+      "ʊ"
+     ],
+     "note_it": "Era una U: hai letto la lettera. Il suono è una A corta e centrale, a labbra rilassate."
+    },
+    {
+     "detected": [
+      "æ",
+      "a",
+      "ɑː",
+      "ɑ"
+     ],
+     "note_it": "Era troppo aperta o troppo lunga. Chiudi leggermente la bocca e accorcia: è un suono breve e neutro."
+    }
+   ]
+  },
+  {
+   "id": "father",
+   "expected": [
+    "ɑː",
+    "ɑ"
+   ],
+   "title_it": "A lunga /ɑː/ di father",
+   "keyword": "father",
+   "how_it": "A lunga e arretrata: bocca ben aperta, lingua bassa e spinta indietro, come quando il medico ti chiede di dire aaa.",
+   "italian_trap_it": "La A italiana è più breve e più avanzata: tienila più a lungo e più in gola.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "heart",
+     "hat"
+    ],
+    [
+     "cart",
+     "cat"
+    ],
+    [
+     "calm",
+     "come"
+    ],
+    [
+     "hard",
+     "had"
+    ]
+   ],
+   "practice_words": [
+    "father",
+    "calm",
+    "start",
+    "car",
+    "hard"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "æ",
+      "a",
+      "ʌ",
+      "ɐ"
+     ],
+     "note_it": "Era troppo breve o troppo avanzata. Arretra la lingua e allunga il suono."
+    },
+    {
+     "detected": [
+      "ɔ",
+      "ɔː",
+      "ɒ",
+      "o"
+     ],
+     "note_it": "Hai arrotondato le labbra verso una O. Tienile aperte e distese."
+    }
+   ]
+  },
+  {
+   "id": "schwa",
+   "expected": [
+    "ə",
+    "ɐ"
+   ],
+   "title_it": "Schwa /ə/ di about",
+   "keyword": "about",
+   "how_it": "È la vocale più frequente dell'inglese: brevissima e debole, con la bocca quasi chiusa e del tutto rilassata. Non ha un colore preciso.",
+   "italian_trap_it": "In italiano ogni vocale scritta si pronuncia piena. In inglese le sillabe non accentate si riducono: la A di about, la O di today, la ER di teacher sono tutte lo stesso suono debole.",
+   "check_it": "Deve essere la sillaba più corta e più piano della parola. Se la senti chiaramente come A, E oppure O è troppo piena.",
+   "minimal_pairs": [
+    [
+     "about",
+     "a bout"
+    ],
+    [
+     "today",
+     "two days"
+    ],
+    [
+     "support",
+     "sport"
+    ]
+   ],
+   "practice_words": [
+    "about",
+    "banana",
+    "problem",
+    "today",
+    "computer",
+    "another"
+   ],
+   "group_id": "schwa",
+   "deletion_note_it": "La vocale debole è sparita del tutto. Va accennata appena, senza cancellare la sillaba.",
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "a",
+      "æ",
+      "ɑː",
+      "ɑ",
+      "ʌ",
+      "e",
+      "ɛ",
+      "eɪ",
+      "o",
+      "ɔ",
+      "ɔː",
+      "ɒ",
+      "oʊ",
+      "əʊ",
+      "i",
+      "iː",
+      "u",
+      "uː",
+      "ʊ"
+     ],
+     "note_it": "Hai pronunciato una vocale piena, come si legge. Riducila: più breve, più debole, con la mandibola quasi ferma."
+    }
+   ]
+  },
+  {
+   "id": "nurse",
+   "expected": [
+    "ɜː",
+    "ɜ"
+   ],
+   "title_it": "/ɜː/ di bird",
+   "keyword": "bird",
+   "how_it": "Vocale lunga e centrale: bocca semichiusa, labbra neutre, lingua ferma al centro. È come uno schwa tenuto a lungo.",
+   "italian_trap_it": "Si legge la vocale scritta: bird con la I, work con la O, turn con la U, e si aggiunge una R vibrata. In inglese ir, ur, er, or ed ear qui suonano tutti allo stesso modo.",
+   "check_it": "Di' bird, word, turn, learn di fila: la vocale deve essere identica in tutte e quattro.",
+   "minimal_pairs": [
+    [
+     "bird",
+     "bed"
+    ],
+    [
+     "work",
+     "walk"
+    ],
+    [
+     "hurt",
+     "heart"
+    ],
+    [
+     "first",
+     "fast"
+    ],
+    [
+     "word",
+     "ward"
+    ]
+   ],
+   "practice_words": [
+    "bird",
+    "work",
+    "first",
+    "learn",
+    "girl",
+    "world"
+   ],
+   "group_id": "er_r",
+   "deletion_note_it": null,
+   "accent_notes_it": {
+    "en-US": "In americano la vocale prende il colore della R: la lingua arretra e si incurva, senza toccare il palato.",
+    "en-GB": "In britannico la R non si pronuncia: resta solo la vocale lunga."
+   },
+   "confusion": [
+    {
+     "detected": [
+      "ɛ",
+      "e",
+      "ɪ",
+      "i",
+      "iː",
+      "o",
+      "ɔ",
+      "ɔː",
+      "ɒ",
+      "u",
+      "uː",
+      "ʊ",
+      "a",
+      "æ"
+     ],
+     "note_it": "Hai letto la vocale scritta. Qualunque sia la lettera, il suono è uno solo: neutro, centrale e lungo."
+    },
+    {
+     "detected": [
+      "r",
+      "ɾ"
+     ],
+     "note_it": "Hai fatto vibrare la R all'italiana. La lingua non deve toccare il palato."
+    }
+   ]
+  },
+  {
+   "id": "r-colored",
+   "expected": [
+    "ɚ",
+    "ɪɹ",
+    "ɛɹ",
+    "ʊɹ",
+    "ɑːɹ",
+    "ɔːɹ",
+    "aɪɚ"
+   ],
+   "title_it": "Vocale con la R americana (teacher, car, here)",
+   "keyword": "teacher",
+   "how_it": "La vocale e la R si fondono: mentre pronunci la vocale la lingua arretra e la punta si incurva verso l'alto, senza toccare il palato e senza vibrare.",
+   "italian_trap_it": "Si pronuncia la vocale piena seguita da una R vibrata (ticer, car con la R italiana). In inglese la R colora la vocale, non la segue con un colpo di lingua.",
+   "check_it": "La punta della lingua non deve toccare niente dall'inizio alla fine.",
+   "minimal_pairs": [
+    [
+     "car",
+     "calm"
+    ],
+    [
+     "here",
+     "he"
+    ],
+    [
+     "there",
+     "they"
+    ],
+    [
+     "four",
+     "foe"
+    ]
+   ],
+   "practice_words": [
+    "teacher",
+    "better",
+    "car",
+    "here",
+    "there",
+    "more"
+   ],
+   "group_id": "er_r",
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "r",
+      "ɾ"
+     ],
+     "note_it": "Hai fatto vibrare la R all'italiana. Tieni la lingua sospesa, arretrata, senza contatto."
+    },
+    {
+     "detected": [
+      "a",
+      "ɑː",
+      "ɑ",
+      "e",
+      "ɛ",
+      "o",
+      "ɔ",
+      "ɔː",
+      "ə",
+      "ɐ",
+      "i",
+      "ɪ"
+     ],
+     "note_it": "Si è sentita solo la vocale, senza il colore della R. Arretra la lingua mentre la pronunci."
+    }
+   ]
+  },
+  {
+   "id": "foot",
+   "expected": [
+    "ʊ"
+   ],
+   "title_it": "U breve /ʊ/ di book",
+   "keyword": "book",
+   "how_it": "U breve e rilassata: labbra poco arrotondate, lingua meno alta e meno arretrata che per la U italiana.",
+   "italian_trap_it": "La U italiana è tesa e lunga: così full suona come fool e pull come pool.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "full",
+     "fool"
+    ],
+    [
+     "pull",
+     "pool"
+    ],
+    [
+     "look",
+     "Luke"
+    ],
+    [
+     "would",
+     "wooed"
+    ]
+   ],
+   "practice_words": [
+    "book",
+    "good",
+    "look",
+    "could",
+    "put",
+    "woman"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "u",
+      "uː"
+     ],
+     "note_it": "Era una U italiana, troppo tesa. Rilassa le labbra e accorcia."
+    },
+    {
+     "detected": [
+      "ɔ",
+      "ɔː",
+      "ɒ",
+      "o",
+      "oʊ",
+      "əʊ",
+      "ʌ"
+     ],
+     "note_it": "Era troppo aperta, vicina a una O. Chiudi un po' la bocca tenendo le labbra morbide."
+    }
+   ]
+  },
+  {
+   "id": "goose",
+   "expected": [
+    "uː",
+    "u"
+   ],
+   "title_it": "U lunga /uː/ di food",
+   "keyword": "food",
+   "how_it": "U lunga e tesa: labbra ben arrotondate e in avanti, lingua alta e indietro. Dura più della U italiana.",
+   "italian_trap_it": "Se la accorci, fool si confonde con full e pool con pull.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "fool",
+     "full"
+    ],
+    [
+     "pool",
+     "pull"
+    ],
+    [
+     "Luke",
+     "look"
+    ],
+    [
+     "food",
+     "foot"
+    ]
+   ],
+   "practice_words": [
+    "food",
+    "two",
+    "school",
+    "blue",
+    "move",
+    "soon"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "ʊ",
+      "ɔ",
+      "o",
+      "oʊ",
+      "əʊ"
+     ],
+     "note_it": "Era troppo breve o troppo aperta. Arrotonda di più le labbra e allunga."
+    }
+   ]
+  },
+  {
+   "id": "goat",
+   "expected": [
+    "oʊ",
+    "əʊ"
+   ],
+   "title_it": "Dittongo di go e home",
+   "keyword": "home",
+   "how_it": "È un suono che si muove: parte da una O (in americano) o da uno schwa (in britannico) e scivola verso una U breve, con le labbra che si chiudono.",
+   "italian_trap_it": "Viene pronunciato come una O italiana ferma: no, go, home, phone perdono lo scivolamento finale e coat si confonde con caught.",
+   "check_it": "Guardati allo specchio: le labbra devono stringersi mentre il suono finisce.",
+   "minimal_pairs": [
+    [
+     "coat",
+     "caught"
+    ],
+    [
+     "boat",
+     "bought"
+    ],
+    [
+     "low",
+     "law"
+    ],
+    [
+     "so",
+     "saw"
+    ],
+    [
+     "note",
+     "not"
+    ]
+   ],
+   "practice_words": [
+    "go",
+    "home",
+    "no",
+    "phone",
+    "only",
+    "open"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "o",
+      "ɔ",
+      "ɔː",
+      "ɒ",
+      "ɑː",
+      "ɑ"
+     ],
+     "note_it": "Era una O ferma. Aggiungi il movimento: le labbra si chiudono verso una U alla fine."
+    }
+   ]
+  },
+  {
+   "id": "face",
+   "expected": [
+    "eɪ"
+   ],
+   "title_it": "Dittongo /eɪ/ di day",
+   "keyword": "day",
+   "how_it": "Parte da una E e scivola verso una I breve: la mandibola si chiude mentre il suono finisce.",
+   "italian_trap_it": "Viene pronunciato come una E ferma: late suona come let, pain come pen, wait come wet.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "late",
+     "let"
+    ],
+    [
+     "pain",
+     "pen"
+    ],
+    [
+     "wait",
+     "wet"
+    ],
+    [
+     "taste",
+     "test"
+    ],
+    [
+     "age",
+     "edge"
+    ]
+   ],
+   "practice_words": [
+    "day",
+    "make",
+    "great",
+    "eight",
+    "say",
+    "rain"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "e",
+      "ɛ",
+      "æ",
+      "ɪ"
+     ],
+     "note_it": "Era una E ferma. Lascia scivolare il suono verso una I: la mandibola si chiude alla fine."
+    }
+   ]
+  },
+  {
+   "id": "diphthongs",
+   "expected": [
+    "aɪ",
+    "aʊ",
+    "ɔɪ",
+    "iə",
+    "eə",
+    "ʊə",
+    "aɪə"
+   ],
+   "title_it": "Dittonghi (my, now, boy, here, hair)",
+   "keyword": "now",
+   "how_it": "Due vocali in una sola sillaba: la prima è piena e accentata, la seconda è breve e appena accennata. La bocca si muove durante il suono.",
+   "italian_trap_it": "Si tende a pronunciare due vocali separate e di uguale peso, come in italiano (ma-i), oppure a fermarsi sulla prima.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "now",
+     "no"
+    ],
+    [
+     "my",
+     "me"
+    ],
+    [
+     "boy",
+     "bow"
+    ],
+    [
+     "hair",
+     "here"
+    ]
+   ],
+   "practice_words": [
+    "my",
+    "time",
+    "now",
+    "house",
+    "boy",
+    "here"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": []
+  },
+  {
+   "id": "lot-thought",
+   "expected": [
+    "ɒ",
+    "ɔː",
+    "ɔ"
+   ],
+   "title_it": "Le O di hot e di law",
+   "keyword": "law",
+   "how_it": "In law e door la O è lunga, con le labbra arrotondate. In hot e stop è breve e molto aperta: in americano diventa quasi una A arretrata, a labbra distese.",
+   "italian_trap_it": "Si usa la stessa O italiana per tutte, senza differenza di lunghezza: così caught si confonde con cot e port con pot.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "caught",
+     "cot"
+    ],
+    [
+     "port",
+     "pot"
+    ],
+    [
+     "law",
+     "low"
+    ],
+    [
+     "walk",
+     "work"
+    ]
+   ],
+   "practice_words": [
+    "hot",
+    "stop",
+    "law",
+    "door",
+    "talk",
+    "more"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "oʊ",
+      "əʊ",
+      "o",
+      "u",
+      "ʊ"
+     ],
+     "note_it": "Era troppo chiusa. Apri di più la bocca e tieni il suono fermo, senza scivolare verso la U."
+    },
+    {
+     "detected": [
+      "a",
+      "æ",
+      "ʌ",
+      "ɐ"
+     ],
+     "note_it": "Era troppo avanzata e senza arrotondamento. Arretra la lingua."
+    }
+   ]
+  },
+  {
+   "id": "dress",
+   "expected": [
+    "ɛ",
+    "e"
+   ],
+   "title_it": "E breve /ɛ/ di bed",
+   "keyword": "bed",
+   "how_it": "E aperta e breve, come in bello: mandibola a metà, labbra distese.",
+   "italian_trap_it": "Di solito riesce bene. Attenzione a non aprirla fino a /æ/ (men che diventa man) e a non allungarla in /eɪ/ (let che diventa late).",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "bed",
+     "bad"
+    ],
+    [
+     "men",
+     "man"
+    ],
+    [
+     "let",
+     "late"
+    ],
+    [
+     "pen",
+     "pain"
+    ]
+   ],
+   "practice_words": [
+    "bed",
+    "ten",
+    "friend",
+    "said",
+    "many",
+    "again"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": []
+  },
+  {
+   "id": "h",
+   "expected": [
+    "h"
+   ],
+   "title_it": "H aspirata /h/ di house",
+   "keyword": "house",
+   "how_it": "È un soffio d'aria dalla gola prima della vocale, come quando appanni un vetro. La bocca è già nella posizione della vocale che segue.",
+   "italian_trap_it": "In italiano la H è muta: ham diventa am, hungry diventa angry, hear diventa ear. Altre volte la si aggiunge per ipercorrezione dove non c'è.",
+   "check_it": "Metti il palmo davanti alla bocca: devi sentire l'aria calda prima della vocale.",
+   "minimal_pairs": [
+    [
+     "ham",
+     "am"
+    ],
+    [
+     "hair",
+     "air"
+    ],
+    [
+     "hear",
+     "ear"
+    ],
+    [
+     "hungry",
+     "angry"
+    ],
+    [
+     "heat",
+     "eat"
+    ]
+   ],
+   "practice_words": [
+    "house",
+    "have",
+    "happy",
+    "who",
+    "behind",
+    "perhaps"
+   ],
+   "group_id": "h",
+   "deletion_note_it": "Il soffio non si è sentito: la parola è partita direttamente dalla vocale. Espira prima di attaccarla.",
+   "accent_notes_it": {},
+   "confusion": []
+  },
+  {
+   "id": "r",
+   "expected": [
+    "ɹ"
+   ],
+   "title_it": "R inglese /ɹ/ di red",
+   "keyword": "red",
+   "how_it": "La lingua non tocca niente e non vibra: arretra, la punta si incurva leggermente verso l'alto e le labbra si arrotondano un poco.",
+   "italian_trap_it": "La R italiana vibra contro le gengive. In inglese è un suono continuo e morbido, quasi una vocale.",
+   "check_it": "Prolunga il suono: rrrr deve essere fluido e continuo. Se senti dei colpetti la lingua sta battendo.",
+   "minimal_pairs": [
+    [
+     "right",
+     "light"
+    ],
+    [
+     "red",
+     "led"
+    ],
+    [
+     "rock",
+     "lock"
+    ],
+    [
+     "pray",
+     "play"
+    ],
+    [
+     "wrong",
+     "long"
+    ]
+   ],
+   "practice_words": [
+    "red",
+    "right",
+    "very",
+    "around",
+    "try",
+    "three"
+   ],
+   "group_id": "er_r",
+   "deletion_note_it": null,
+   "accent_notes_it": {
+    "en-GB": "In britannico la R si pronuncia solo davanti a una vocale (red, very, around). In car, bird e teacher non si sente."
+   },
+   "confusion": [
+    {
+     "detected": [
+      "r",
+      "ɾ",
+      "d",
+      "t"
+     ],
+     "note_it": "Hai fatto vibrare o battere la lingua, come per la R italiana. Tienila sospesa, arretrata, senza alcun contatto."
+    },
+    {
+     "detected": [
+      "l"
+     ],
+     "note_it": "Hai fatto una L: la punta della lingua ha toccato dietro i denti. Staccala e portala indietro."
+    },
+    {
+     "detected": [
+      "w",
+      "ʊ",
+      "u"
+     ],
+     "note_it": "Le labbra sono giuste, ma manca la lingua: arretrala e incurva la punta verso l'alto."
+    }
+   ]
+  },
+  {
+   "id": "ng",
+   "expected": [
+    "ŋ"
+   ],
+   "title_it": "/ŋ/ di sing",
+   "keyword": "sing",
+   "how_it": "Il dorso della lingua tocca il fondo del palato come per una G, ma l'aria esce dal naso e la lingua resta ferma: nessuna G alla fine.",
+   "italian_trap_it": "Si aggiunge una G, spesso seguita da una vocale (sing-ghe, going-ghe), oppure si pronuncia una N con la punta della lingua.",
+   "check_it": "È lo stesso suono della N di banca e fango. In sing fermati lì, senza rilasciare la G.",
+   "minimal_pairs": [
+    [
+     "sing",
+     "sin"
+    ],
+    [
+     "thing",
+     "thin"
+    ],
+    [
+     "rang",
+     "ran"
+    ],
+    [
+     "wing",
+     "win"
+    ],
+    [
+     "singer",
+     "finger"
+    ]
+   ],
+   "practice_words": [
+    "sing",
+    "thing",
+    "going",
+    "long",
+    "morning",
+    "young"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "n",
+      "m"
+     ],
+     "note_it": "Hai fatto una N con la punta della lingua. La punta resta giù, dietro i denti inferiori: lavora il dorso."
+    },
+    {
+     "detected": [
+      "ɡ",
+      "k"
+     ],
+     "note_it": "Si è sentita una G al posto del suono nasale. Fai uscire l'aria dal naso e non staccare la lingua di scatto."
+    }
+   ]
+  },
+  {
+   "id": "w",
+   "expected": [
+    "w"
+   ],
+   "title_it": "/w/ di west",
+   "keyword": "west",
+   "how_it": "Labbra arrotondate e spinte in avanti come per una U, che si aprono subito sulla vocale. I denti non toccano il labbro.",
+   "italian_trap_it": "Viene confusa con la V: west suona come vest, wine come vine.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "west",
+     "vest"
+    ],
+    [
+     "wine",
+     "vine"
+    ],
+    [
+     "wet",
+     "vet"
+    ],
+    [
+     "while",
+     "vile"
+    ]
+   ],
+   "practice_words": [
+    "we",
+    "work",
+    "water",
+    "always",
+    "question",
+    "one"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "v",
+      "f",
+      "b"
+     ],
+     "note_it": "Hai fatto una V: i denti hanno toccato il labbro. Usa solo le labbra, arrotondate come per una U."
+    }
+   ]
+  },
+  {
+   "id": "v",
+   "expected": [
+    "v"
+   ],
+   "title_it": "/v/ di very",
+   "keyword": "very",
+   "how_it": "Denti superiori appoggiati sul labbro inferiore, con la voce, come la V italiana.",
+   "italian_trap_it": "Di solito riesce bene. In fine di parola (have, five, love) tende a diventare F o a sparire: tieni la voce fino in fondo.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "very",
+     "berry"
+    ],
+    [
+     "vest",
+     "west"
+    ],
+    [
+     "leave",
+     "leaf"
+    ],
+    [
+     "save",
+     "safe"
+    ]
+   ],
+   "practice_words": [
+    "very",
+    "have",
+    "five",
+    "never",
+    "live",
+    "every"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "f"
+     ],
+     "note_it": "È diventata una F: è sparita la voce. Fai vibrare le corde vocali fino alla fine."
+    },
+    {
+     "detected": [
+      "w",
+      "b"
+     ],
+     "note_it": "Mancava il contatto tra denti e labbro. Appoggia i denti superiori sul labbro inferiore."
+    }
+   ]
+  },
+  {
+   "id": "z",
+   "expected": [
+    "z"
+   ],
+   "title_it": "S sonora /z/ di is",
+   "keyword": "is",
+   "how_it": "Stessa posizione della S, ma con la voce: è il ronzio di una zanzara, zzz.",
+   "italian_trap_it": "I plurali e la terza persona (dogs, plays, is, was, has) finiscono in /z/, non in /s/. Con la S sorda eyes suona come ice e peas come peace.",
+   "check_it": "Due dita sulla gola: deve vibrare per tutta la durata del suono.",
+   "minimal_pairs": [
+    [
+     "eyes",
+     "ice"
+    ],
+    [
+     "peas",
+     "peace"
+    ],
+    [
+     "rise",
+     "rice"
+    ],
+    [
+     "zoo",
+     "sue"
+    ],
+    [
+     "plays",
+     "place"
+    ]
+   ],
+   "practice_words": [
+    "is",
+    "was",
+    "easy",
+    "busy",
+    "because",
+    "always"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "s",
+      "ts",
+      "ʃ"
+     ],
+     "note_it": "Era una S sorda: mancava la voce. Fai ronzare il suono."
+    },
+    {
+     "detected": [
+      "dʒ",
+      "ʒ",
+      "d"
+     ],
+     "note_it": "La lingua era troppo indietro o ha chiuso il passaggio. Tieni la punta vicino ai denti e lascia scorrere l'aria."
+    }
+   ]
+  },
+  {
+   "id": "s",
+   "expected": [
+    "s"
+   ],
+   "title_it": "/s/ di see",
+   "keyword": "see",
+   "how_it": "S sorda, come in sole: solo aria, senza voce.",
+   "italian_trap_it": "Davanti a consonante sonora (small, snow, slow) in italiano diventa sonora, come in sbaglio. In inglese resta sempre sorda.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "ice",
+     "eyes"
+    ],
+    [
+     "peace",
+     "peas"
+    ],
+    [
+     "price",
+     "prize"
+    ],
+    [
+     "sue",
+     "zoo"
+    ]
+   ],
+   "practice_words": [
+    "see",
+    "small",
+    "snow",
+    "sleep",
+    "this",
+    "yes"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "z"
+     ],
+     "note_it": "È diventata sonora. Togli la voce: deve essere solo un soffio."
+    }
+   ]
+  },
+  {
+   "id": "plosives",
+   "expected": [
+    "p",
+    "t",
+    "k"
+   ],
+   "title_it": "P, T, K con il soffio",
+   "keyword": "time",
+   "how_it": "All'inizio di una sillaba accentata P, T e K escono con un piccolo soffio d'aria. La T inglese si articola sulle gengive dietro i denti, non sui denti come in italiano.",
+   "italian_trap_it": "Senza soffio, pie suona a un inglese quasi come buy e time quasi come dime. Le finali (stop, what, back) non vanno saltate.",
+   "check_it": "Tieni un foglietto davanti alla bocca: dicendo pie, time, key deve muoversi.",
+   "minimal_pairs": [
+    [
+     "pie",
+     "buy"
+    ],
+    [
+     "time",
+     "dime"
+    ],
+    [
+     "cold",
+     "gold"
+    ],
+    [
+     "rope",
+     "robe"
+    ]
+   ],
+   "practice_words": [
+    "time",
+    "people",
+    "keep",
+    "paper",
+    "talk",
+    "stop"
+   ],
+   "group_id": null,
+   "deletion_note_it": "La consonante non si è sentita. In inglese anche le finali si pronunciano: chiudi la parola con un colpo netto.",
+   "accent_notes_it": {},
+   "confusion": []
+  },
+  {
+   "id": "voiced-stops",
+   "expected": [
+    "b",
+    "d",
+    "ɡ"
+   ],
+   "title_it": "B, D, G in fine di parola",
+   "keyword": "good",
+   "how_it": "Come in italiano, ma in fine di parola restano sonore e si chiudono senza aggiungere una vocale: good finisce sulla D.",
+   "italian_trap_it": "In fine di parola si aggiunge una vocale di appoggio (gud-de, big-ghe) oppure la consonante diventa sorda (bad suona come bat).",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "bad",
+     "bat"
+    ],
+    [
+     "bag",
+     "back"
+    ],
+    [
+     "cab",
+     "cap"
+    ],
+    [
+     "ride",
+     "write"
+    ]
+   ],
+   "practice_words": [
+    "good",
+    "big",
+    "job",
+    "need",
+    "dog",
+    "side"
+   ],
+   "group_id": null,
+   "deletion_note_it": "La consonante finale è sparita. Chiudi la parola: la lingua (o le labbra) devono arrivare al contatto.",
+   "accent_notes_it": {},
+   "confusion": []
+  },
+  {
+   "id": "dark-l",
+   "expected": [
+    "l",
+    "əl"
+   ],
+   "title_it": "L scura di full e people",
+   "keyword": "people",
+   "how_it": "In fine di sillaba la L inglese è scura: la punta tocca dietro i denti mentre il dorso della lingua si alza verso il fondo del palato. Suona quasi come ol.",
+   "italian_trap_it": "La L italiana è sempre chiara. In people, little, table non c'è una vocale piena prima della L: è la L stessa a fare da sillaba.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "full",
+     "fool"
+    ],
+    [
+     "light",
+     "right"
+    ],
+    [
+     "feel",
+     "fill"
+    ],
+    [
+     "bottle",
+     "bottom"
+    ]
+   ],
+   "practice_words": [
+    "full",
+    "people",
+    "little",
+    "table",
+    "will",
+    "help"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "ɹ",
+      "r",
+      "ɾ"
+     ],
+     "note_it": "Si è sentita una R. Per la L la punta della lingua deve toccare dietro i denti superiori."
+    }
+   ]
+  },
+  {
+   "id": "sh-zh",
+   "expected": [
+    "ʃ",
+    "ʒ"
+   ],
+   "title_it": "/ʃ/ di she e /ʒ/ di vision",
+   "keyword": "she",
+   "how_it": "/ʃ/ è il suono di scena, con le labbra un po' in avanti. /ʒ/ è lo stesso suono con la voce, come la J francese di jour.",
+   "italian_trap_it": "/ʒ/ in italiano non esiste e diventa /dʒ/ (vision con la G di gelato). In inglese non c'è il colpo iniziale: l'aria scorre senza interruzioni.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "she",
+     "see"
+    ],
+    [
+     "ship",
+     "chip"
+    ],
+    [
+     "wash",
+     "watch"
+    ],
+    [
+     "leisure",
+     "ledger"
+    ]
+   ],
+   "practice_words": [
+    "she",
+    "should",
+    "station",
+    "usually",
+    "vision",
+    "decision"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "tʃ",
+      "dʒ"
+     ],
+     "note_it": "Hai aggiunto un colpo iniziale, come in cena o gelato. Lascia scorrere l'aria senza bloccarla."
+    },
+    {
+     "detected": [
+      "s",
+      "z"
+     ],
+     "note_it": "La lingua era troppo avanti. Arretrala un po' e arrotonda leggermente le labbra."
+    }
+   ]
+  },
+  {
+   "id": "ch-j",
+   "expected": [
+    "tʃ",
+    "dʒ"
+   ],
+   "title_it": "/tʃ/ di chair e /dʒ/ di job",
+   "keyword": "job",
+   "how_it": "Sono i suoni di cena e di gelato: un colpo breve seguito da un fruscio.",
+   "italian_trap_it": "In fine di parola (much, age, bridge) si tende ad aggiungere una vocale di appoggio. La parola finisce sulla consonante.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "chip",
+     "ship"
+    ],
+    [
+     "watch",
+     "wash"
+    ],
+    [
+     "jet",
+     "yet"
+    ],
+    [
+     "age",
+     "ache"
+    ]
+   ],
+   "practice_words": [
+    "much",
+    "change",
+    "job",
+    "just",
+    "age",
+    "question"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": [
+    {
+     "detected": [
+      "ʃ",
+      "ʒ"
+     ],
+     "note_it": "Mancava il colpo iniziale: la lingua deve prima chiudere e poi rilasciare."
+    },
+    {
+     "detected": [
+      "j",
+      "i",
+      "ɪ"
+     ],
+     "note_it": "Si è sentita una I al posto della consonante. In inglese la J di job e just suona come la G di gelato."
+    }
+   ]
+  },
+  {
+   "id": "y",
+   "expected": [
+    "j"
+   ],
+   "title_it": "/j/ di yes",
+   "keyword": "yes",
+   "how_it": "È la I breve di ieri: la lingua sale verso il palato e scivola subito sulla vocale.",
+   "italian_trap_it": "Attenzione alla grafia: la Y di yes e you è questo suono, mentre la J inglese (job, just) è la G di gelato.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "yet",
+     "jet"
+    ],
+    [
+     "year",
+     "ear"
+    ],
+    [
+     "use",
+     "juice"
+    ]
+   ],
+   "practice_words": [
+    "yes",
+    "you",
+    "year",
+    "use",
+    "young",
+    "music"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": []
+  },
+  {
+   "id": "nasals",
+   "expected": [
+    "m",
+    "n"
+   ],
+   "title_it": "M e N in fine di parola",
+   "keyword": "nine",
+   "how_it": "Come in italiano. In fine di parola tienile un istante con la bocca chiusa (M) o con la lingua sulle gengive (N), senza aggiungere una vocale.",
+   "italian_trap_it": "Si aggiunge una vocale di appoggio (ten-ne, time-me) oppure la consonante sparisce nella nasalizzazione della vocale.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "sum",
+     "sun"
+    ],
+    [
+     "ran",
+     "rang"
+    ],
+    [
+     "some",
+     "sung"
+    ]
+   ],
+   "practice_words": [
+    "nine",
+    "time",
+    "seven",
+    "name",
+    "room",
+    "can"
+   ],
+   "group_id": null,
+   "deletion_note_it": "La nasale finale è sparita. Chiudi la parola tenendo la consonante per un istante.",
+   "accent_notes_it": {},
+   "confusion": []
+  },
+  {
+   "id": "f",
+   "expected": [
+    "f"
+   ],
+   "title_it": "/f/ di five",
+   "keyword": "five",
+   "how_it": "Come la F italiana: denti superiori sul labbro inferiore, senza voce.",
+   "italian_trap_it": "Di solito riesce bene. In fine di parola (life, half, enough) va pronunciata fino in fondo.",
+   "check_it": null,
+   "minimal_pairs": [
+    [
+     "leaf",
+     "leave"
+    ],
+    [
+     "safe",
+     "save"
+    ],
+    [
+     "fan",
+     "van"
+    ],
+    [
+     "three",
+     "free"
+    ]
+   ],
+   "practice_words": [
+    "five",
+    "life",
+    "enough",
+    "often",
+    "half",
+    "off"
+   ],
+   "group_id": null,
+   "deletion_note_it": null,
+   "accent_notes_it": {},
+   "confusion": []
+  }
+ ],
+ "insertions": [
+  {
+   "id": "epenthesis",
+   "inserted": [
+    "ə",
+    "ɐ",
+    "a",
+    "e",
+    "ɛ",
+    "o",
+    "ɔ",
+    "i",
+    "ɪ",
+    "ᵻ",
+    "ʌ",
+    "ɜ",
+    "u"
+   ],
+   "title_it": "Vocale di appoggio aggiunta",
+   "note_it": "Hai aggiunto una vocale di appoggio dopo la consonante, all'italiana (big che diventa bighe, stop che diventa stoppe). In inglese la parola finisce sulla consonante: chiudi il suono e fermati."
+  },
+  {
+   "id": "added-g",
+   "inserted": [
+    "ɡ",
+    "k"
+   ],
+   "title_it": "G aggiunta dopo /ŋ/",
+   "note_it": "Hai aggiunto una G dopo il suono nasale (sing-g). In sing, going e long la lingua resta ferma: nessun rilascio alla fine."
+  },
+  {
+   "id": "added-h",
+   "inserted": [
+    "h"
+   ],
+   "title_it": "H aggiunta",
+   "note_it": "Hai aggiunto una H che nella parola non c'è. Attacca direttamente dalla vocale, senza soffio."
+  },
+  {
+   "id": "added-r",
+   "inserted": [
+    "ɹ",
+    "r",
+    "ɾ",
+    "ɚ"
+   ],
+   "title_it": "R aggiunta",
+   "note_it": "Si è sentita una R in più. In britannico la R scritta dopo una vocale (car, bird, teacher) non si pronuncia; in ogni caso la lingua non deve vibrare."
+  }
+ ]
+}
