@@ -7,7 +7,7 @@ UV := cd $(ENGINE) && env -u VIRTUAL_ENV uv run
 ACCENT ?= en-US
 ARGS ?=
 
-.PHONY: help setup lint lint-py lint-ui format types contracts test test-py test-ui test-fast e2e e2e-real screenshots build fixtures spike calibrate record score engine dev
+.PHONY: help setup lint lint-py lint-ui format types contracts test test-py test-ui test-fast e2e e2e-real screenshots build install fixtures spike calibrate record score engine dev
 
 DESKTOP := apps/desktop
 
@@ -20,6 +20,7 @@ help:
 	@echo "make e2e-real   the real UI against the real engine, a synthetic voice as microphone (needs the models)"
 	@echo "make screenshots  reference screenshots of every screen -> marketing/screenshots"
 	@echo "make build      the macOS app bundle (unsigned) -> apps/desktop/src-tauri/target/release/bundle"
+	@echo "make install    build, then copy AccentForge.app to /Applications"
 	@echo "make fixtures   generate Kokoro reference / synthetic-error audio"
 	@echo "make record     guided recording of user fixtures (ACCENT=en-US|en-GB)"
 	@echo "make spike      Phase 0 go/no-go report -> docs/phase0_report.md"
@@ -70,8 +71,22 @@ e2e-real:
 screenshots:
 	cd $(DESKTOP) && AF_SHOTS_DIR=$(CURDIR)/marketing/screenshots pnpm e2e screenshots
 
+# The app bundle ships a copy of the engine sources (no tests, no caches); uv builds their
+# environment on the user's Mac at the first launch. tauri.bundle.conf.json adds them as resources.
+# The path remap keeps the build machine's home folder out of the binary.
+ENGINE_STAGE := $(DESKTOP)/src-tauri/resources/engine
+APP_BUNDLE := $(DESKTOP)/src-tauri/target/release/bundle/macos/AccentForge.app
+
 build:
-	cd $(DESKTOP) && pnpm tauri build $(ARGS)
+	rm -rf $(ENGINE_STAGE)
+	mkdir -p $(ENGINE_STAGE)
+	rsync -a --exclude '__pycache__' --exclude '*.pyc' services/engine/engine services/engine/config $(ENGINE_STAGE)/
+	cp services/engine/pyproject.toml services/engine/uv.lock $(ENGINE_STAGE)/
+	cd $(DESKTOP) && RUSTFLAGS="--remap-path-prefix=$(HOME)=~" pnpm tauri build --config src-tauri/tauri.bundle.conf.json $(ARGS)
+
+install: build
+	rm -rf /Applications/AccentForge.app
+	cp -R $(APP_BUNDLE) /Applications/
 
 # TS types from the OpenAPI schema, plus the sound guide the browser tests serve (the real one).
 contracts:

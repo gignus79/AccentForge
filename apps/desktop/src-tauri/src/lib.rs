@@ -1,5 +1,6 @@
 mod engine;
 
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -29,11 +30,23 @@ fn restart_engine(engine: tauri::State<'_, Arc<Engine>>) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let engine = Engine::new();
-    engine.start();
-
     tauri::Builder::default()
-        .manage(Arc::clone(&engine))
+        .setup(|app| {
+            let paths = app.path();
+            let location = engine::locate(
+                std::env::var_os(engine::ENGINE_DIR_ENV).map(PathBuf::from),
+                paths
+                    .resource_dir()
+                    .ok()
+                    .and_then(|dir| engine::bundled_project(&dir)),
+                paths.app_local_data_dir().ok(),
+                engine::development_project(),
+            );
+            let engine = Engine::new(location);
+            engine.start();
+            app.manage(engine);
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![engine_status, restart_engine])
         .build(tauri::generate_context!())
         .expect("error while building the AccentForge shell")

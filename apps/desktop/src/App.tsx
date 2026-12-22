@@ -21,6 +21,7 @@ const APP_NAME = "AccentForge";
 function useEngine() {
   const [conn, setConn] = useState<EngineConnection | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [installing, setInstalling] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -32,6 +33,7 @@ function useEngine() {
         if (status.state === "failed") return setFailure(status.message);
         const c = connectionOf(status);
         if (c) return setConn(c);
+        setInstalling(status.state === "starting" && status.first_run === true);
       }
     })().catch((e: unknown) => !cancelled && setFailure(String(e)));
     return () => {
@@ -42,14 +44,15 @@ function useEngine() {
   const retry = async () => {
     setFailure(null);
     setConn(null);
+    setInstalling(false);
     await restartEngine();
     setAttempt((n) => n + 1);
   };
-  return { conn, failure, retry };
+  return { conn, failure, installing, retry };
 }
 
 export default function App() {
-  const { conn, failure, retry } = useEngine();
+  const { conn, failure, installing, retry } = useEngine();
   const api = useMemo(() => (conn ? makeApi(conn) : null), [conn]);
 
   if (failure) {
@@ -66,7 +69,15 @@ export default function App() {
     );
   }
   if (!api) {
-    return (
+    return installing ? (
+      <StartUp title="Preparo AccentForge">
+        <Spinner label="Installo il motore locale…" />
+        <p className="text-sm text-ink-2">
+          Succede solo la prima volta: scarico Python e i componenti del motore. Servono la rete e qualche
+          minuto, poi l'app parte da sola.
+        </p>
+      </StartUp>
+    ) : (
       <StartUp title="Avvio in corso">
         <Spinner label="Avvio del motore locale…" />
       </StartUp>

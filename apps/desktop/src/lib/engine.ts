@@ -2,7 +2,8 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 
 export type EngineStatus =
-  | { state: "starting" }
+  // first_run: the packaged app is installing the engine's environment (minutes, needs the network).
+  | { state: "starting"; first_run?: boolean }
   | { state: "ready"; port: number; token: string }
   | { state: "failed"; message: string };
 
