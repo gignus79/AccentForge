@@ -1,0 +1,98 @@
+/* Layout pieces shared by the static templates (and reused by the animations and the pitch). */
+
+/* The signature motif: score ring, scored words, the sounds of one word. Scales with font-size. */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+  padding: 1.75em;
+}
+
+.result-top {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+}
+
+.result-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  font-size: 1.5em;
+}
+
+.result-word {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  border: 1px solid var(--af-line);
+  border-radius: var(--radius-card);
+  padding: 1.1em 1.25em 1.2em;
+}
+
+.result-word-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+}
+
+.result-word-head .display {
+  font-size: 1.5em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.result-word-head .muted {
+  font-size: 0.875em;
+  color: var(--af-ink-3);
+}
+
+.hint {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  border-radius: 0.9em;
+  background: var(--af-sunken);
+  padding: 0.75em 1em;
+  font-size: 0.9em;
+  line-height: 1.4;
+  color: var(--af-ink-2);
+}
+
+.hint b {
+  color: var(--af-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Small facts under a headline. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+}
+
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  border: 1px solid var(--af-line);
+  border-radius: 99em;
+  background: var(--af-surface);
+  padding: 0.5em 1em 0.5em 0.8em;
+  font-weight: 500;
+  color: var(--af-ink-2);
+  white-space: nowrap;
+}
+
+.fact .ico {
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--af-brand);
+}
+
+.site {
+  font-weight: 600;
+  color: var(--af-ink-3);
+  letter-spacing: 0.01em;
+}

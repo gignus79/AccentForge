@@ -1,0 +1,892 @@
+/*
+ * AccentForge marketing kit: shared tokens and components.
+ *
+ * The tokens mirror apps/desktop/src/index.css (--af-*), light and dark. Keep the two in step:
+ * if a color changes in the app, change it here and run `node marketing/build.mjs`.
+ *
+ * Components are sized in em, so a parent font-size scales a whole group (tokens, chips, ring).
+ */
+
+/*
+ * The app's display face is the system rounded font. WebKit resolves `ui-rounded` by itself;
+ * Chromium (used for the PDF) does not, so it gets the same system face through this alias.
+ * The file is read from the Mac that runs the build and is not part of the repository.
+ */
+@font-face {
+  font-family: "AF Rounded";
+  src: url("file:///System/Library/Fonts/SFNSRounded.ttf");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --af-canvas: #f4f3fb;
+  --af-surface: #ffffff;
+  --af-sunken: #ecebf7;
+  --af-line: #d9d6ec;
+  --af-line-strong: #8782b3;
+  --af-ink: #1b1933;
+  --af-ink-2: #4f4c75;
+  --af-ink-3: #66638c;
+  --af-brand: #5746d9;
+  --af-brand-hover: #4737c2;
+  --af-brand-ink: #4636c0;
+  --af-brand-soft: #ebe8fd;
+  --af-on-brand: #ffffff;
+  --af-good: #12805c;
+  --af-good-soft: #ddf5ea;
+  --af-good-ink: #0b5c41;
+  --af-near: #b86e00;
+  --af-near-soft: #fdefd3;
+  --af-near-ink: #7a4700;
+  --af-off: #c52f47;
+  --af-off-soft: #fde3e7;
+  --af-off-ink: #96152b;
+  --af-shadow-tint: rgb(87 70 217 / 0.35);
+  --af-glow: rgb(87 70 217 / 0.13);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --af-canvas: #0f0e1c;
+  --af-surface: #191830;
+  --af-sunken: #232141;
+  --af-line: #33315a;
+  --af-line-strong: #6f6ba8;
+  --af-ink: #efeefa;
+  --af-ink-2: #bdbadb;
+  --af-ink-3: #9c99c2;
+  --af-brand: #6a5ae6;
+  --af-brand-hover: #5a4ad6;
+  --af-brand-ink: #b6adff;
+  --af-brand-soft: #2a2758;
+  --af-on-brand: #ffffff;
+  --af-good: #34c796;
+  --af-good-soft: #0f3328;
+  --af-good-ink: #8eecc9;
+  --af-near: #f0b544;
+  --af-near-soft: #382a0b;
+  --af-near-ink: #f7d48b;
+  --af-off: #ff7d90;
+  --af-off-soft: #40141d;
+  --af-off-ink: #ffb4bf;
+  --af-shadow-tint: rgb(0 0 0 / 0.7);
+  --af-glow: rgb(106 90 230 / 0.22);
+}
+
+:root {
+  --font-sans: ui-sans-serif, -apple-system, "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --font-display:
+    ui-rounded, "AF Rounded", "SF Pro Rounded", ui-sans-serif, -apple-system, system-ui, sans-serif;
+  --font-ipa:
+    "Charis SIL", "Doulos SIL", "Gentium Plus", "Lucida Grande", "Lucida Sans Unicode",
+    "Helvetica Neue", "DejaVu Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-stage: 1.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--af-canvas);
+  color: var(--af-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+/* ---------------------------------------------------------------- canvas */
+
+/* A fixed-size artboard: every static and animated asset is one .canvas. */
+.canvas {
+  position: relative;
+  overflow: hidden;
+  width: var(--w);
+  height: var(--h);
+  background: var(--af-canvas);
+  color: var(--af-ink);
+}
+
+/* Soft brand light behind the content: calm, never a busy pattern. */
+.glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 70% at 88% 8%, var(--af-glow), transparent 70%),
+    radial-gradient(50% 60% at 4% 100%, var(--af-glow), transparent 70%);
+  pointer-events: none;
+}
+
+.canvas > * {
+  position: relative;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.lede {
+  color: var(--af-ink-2);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  border-radius: 99em;
+  background: var(--af-brand-soft);
+  color: var(--af-brand-ink);
+  padding: 0.38em 0.9em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.brand-ink {
+  color: var(--af-brand-ink);
+}
+
+.card {
+  border: 1px solid var(--af-line);
+  border-radius: var(--radius-stage);
+  background: var(--af-surface);
+  box-shadow: 0 28px 60px -36px var(--af-shadow-tint);
+}
+
+.ico {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.125em;
+}
+
+/* ---------------------------------------------------------------- brand */
+
+af-mark {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  line-height: 0;
+}
+
+af-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Mark + name, same proportions as the app navigation (mark 32, name 18, gap 10). */
+af-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125em;
+  font-size: 32px;
+  white-space: nowrap;
+}
+
+af-lockup .lockup-name {
+  font-family: var(--font-display);
+  font-size: 0.5625em;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--af-ink);
+}
+
+/* ---------------------------------------------------------------- score states */
+
+/* A state is never color alone: icon + label + (for words) underline style. */
+.good {
+  --s: var(--af-good);
+  --s-soft: var(--af-good-soft);
+  --s-ink: var(--af-good-ink);
+}
+
+.near {
+  --s: var(--af-near);
+  --s-soft: var(--af-near-soft);
+  --s-ink: var(--af-near-ink);
+}
+
+.off {
+  --s: var(--af-off);
+  --s-soft: var(--af-off-soft);
+  --s-ink: var(--af-off-ink);
+}
+
+.plain {
+  --s: var(--af-line);
+  --s-soft: var(--af-surface);
+  --s-ink: var(--af-ink);
+}
+
+/* Word token: the scored word of a sentence. */
+af-tok {
+  position: relative;
+  display: inline-flex;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tok-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  border: 0.06em solid var(--s);
+  border-radius: 0.5em;
+  background: var(--s-soft);
+  color: var(--s-ink);
+  padding: 0.24em 0.5em 0.28em 0.42em;
+  white-space: nowrap;
+}
+
+.tok-face .ico {
+  width: 0.6em;
+  height: 0.6em;
+  stroke-width: 2.6;
+}
+
+.tok-face.plain {
+  padding-left: 0.5em;
+}
+
+.tok-face.near .tok-word {
+  text-decoration: underline dashed var(--s);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+}
+
+.tok-face.off .tok-word {
+  text-decoration: underline wavy var(--s);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+}
+
+/* Second face, stacked on the first, for the "from … to …" animation. */
+.tok-face.tok-to {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  opacity: 0;
+}
+
+.tok-selected > .tok-face {
+  outline: 0.09em solid var(--af-ink);
+  outline-offset: 0.09em;
+}
+
+/* State badge: icon + label. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  border: 1px solid var(--s);
+  border-radius: 99em;
+  background: var(--s-soft);
+  color: var(--s-ink);
+  padding: 0.14em 0.62em 0.16em 0.5em;
+  font-size: 0.75em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge .ico {
+  stroke-width: 2.6;
+}
+
+/* Score ring: circular 0–100 gauge. */
+af-ring {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 8.5em;
+  height: 8.5em;
+}
+
+af-ring > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+af-ring circle {
+  fill: none;
+  stroke-width: 8.5;
+}
+
+af-ring .ring-track {
+  stroke: var(--af-line);
+}
+
+af-ring .ring-arc {
+  stroke: var(--s);
+  stroke-linecap: round;
+}
+
+af-ring .ring-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+af-ring .ring-num {
+  font-family: var(--font-display);
+  font-size: 2.8em;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--af-ink);
+}
+
+af-ring .ring-state {
+  position: relative;
+  margin-top: 0.3em;
+  height: 1.2em;
+  font-size: 0.75em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+af-ring .ring-state > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  color: var(--s-ink);
+}
+
+af-ring .ring-state .ico {
+  stroke-width: 2.6;
+}
+
+/* Layers of a ring that changes state during an animation. */
+af-ring .ring-layer {
+  position: absolute;
+  inset: 0;
+}
+
+af-ring .ring-state > span.ring-layer {
+  justify-content: center;
+}
+
+/* Phoneme chip, read like a fraction: expected sound on top, detected below, then the score. */
+.chips {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+
+.chips-key {
+  flex: none;
+  padding-top: 1px;
+  text-align: right;
+  font-size: 0.75em;
+  color: var(--af-ink-3);
+}
+
+.chips-key > div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 2.3334em;
+}
+
+.chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75em 0.375em;
+}
+
+af-chip {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 3.5em;
+}
+
+.chip-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.chip-box {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--s);
+  border-radius: 0.75em;
+  background: var(--s-soft);
+  color: var(--s-ink);
+  text-align: center;
+}
+
+.chip-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ipa);
+  line-height: 1;
+}
+
+.chip-exp {
+  height: 1.4em;
+  font-size: 1.25em;
+  font-weight: 600;
+}
+
+.chip-det {
+  height: 1.75em;
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  font-size: 1em;
+}
+
+.chip-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  height: 2em;
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  font-size: 0.75em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-score .ico {
+  width: 0.92em;
+  height: 0.92em;
+  stroke-width: 2.8;
+}
+
+.chip-note {
+  margin-top: 0.3em;
+  font-size: 0.75em;
+  font-weight: 500;
+  color: var(--s-ink);
+  white-space: nowrap;
+}
+
+/* Second chip state stacked on the first (animation). */
+af-chip .chip-layer {
+  position: absolute;
+  inset: 0 0 auto 0;
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------- window frame */
+
+/*
+ * A plain desktop window around a screenshot. The same frame is used wide (1280 shots) and
+ * narrow (390 / 820 shots): AccentForge is a desktop app, so a narrow shot is a narrow window.
+ */
+af-win {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--af-line);
+  border-radius: 14px;
+  background: var(--af-canvas);
+  box-shadow:
+    0 40px 80px -40px var(--af-shadow-tint),
+    0 2px 6px rgb(27 25 51 / 0.06);
+}
+
+af-win[data-theme="dark"] {
+  box-shadow:
+    0 40px 80px -36px rgb(0 0 0 / 0.75),
+    0 0 0 1px rgb(255 255 255 / 0.04);
+}
+
+.win-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 13px;
+  border-bottom: 1px solid var(--af-line);
+  background: var(--af-sunken);
+}
+
+.win-bar i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--af-line-strong);
+  opacity: 0.45;
+}
+
+.win-bar span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--af-ink-3);
+}
+
+.win-view {
+  position: relative;
+  overflow: hidden;
+  background: var(--af-canvas);
+}
+
+.win-view > img,
+.win-view > .win-layer {
+  display: block;
+  width: 100%;
+}
+
+.win-view > .win-layer {
+  position: absolute;
+  inset: 0 0 auto 0;
+}
+
+.win-view > .win-layer > img {
+  display: block;
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------- illustrations */
+
+/* Drawn with the same tokens as the app; used where a real screenshot is not available. */
+.illus {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.bubble {
+  max-width: 82%;
+  border: 1px solid var(--af-line);
+  border-radius: 1.25em;
+  background: var(--af-surface);
+  padding: 0.85em 1.1em;
+  line-height: 1.35;
+  box-shadow: 0 18px 40px -28px var(--af-shadow-tint);
+}
+
+.bubble-them {
+  align-self: flex-start;
+  border-bottom-left-radius: 0.4em;
+}
+
+.bubble-me {
+  align-self: flex-end;
+  border-bottom-right-radius: 0.4em;
+  background: var(--af-brand-soft);
+  border-color: transparent;
+}
+
+.bubble-who {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-bottom: 0.4em;
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--af-ink-3);
+}
+
+.bubble-text {
+  font-family: var(--font-display);
+  font-size: 1.12em;
+  font-weight: 600;
+}
+
+.bubble-toks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  font-size: 1.05em;
+}
+
+.note-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  border-radius: 0.9em;
+  background: var(--af-sunken);
+  padding: 0.7em 1em;
+  font-size: 0.86em;
+  line-height: 1.35;
+  color: var(--af-ink-2);
+}
+
+.note-row b {
+  flex: none;
+  color: var(--af-ink);
+  font-weight: 600;
+}
+
+.note-row s {
+  color: var(--af-off-ink);
+  text-decoration-color: var(--af-off);
+}
+
+.note-row ins {
+  color: var(--af-good-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  border: 1px solid var(--af-line);
+  border-radius: 99em;
+  background: var(--af-surface);
+  padding: 0.32em 0.85em;
+  font-size: 0.8em;
+  font-weight: 500;
+  color: var(--af-ink-2);
+  white-space: nowrap;
+}
+
+.pill b {
+  color: var(--af-ink);
+  font-weight: 600;
+}
+
+/* Weak sounds: one row per sound, bar length = how solid the sound is. */
+.sounds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+}
+
+.sound-row {
+  display: grid;
+  grid-template-columns: 2.6em 1fr auto;
+  align-items: center;
+  gap: 0.9em;
+}
+
+.sound-ipa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.2em;
+  border: 1px solid var(--s);
+  border-radius: 0.7em;
+  background: var(--s-soft);
+  color: var(--s-ink);
+  font-family: var(--font-ipa);
+  font-size: 1.15em;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.sound-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  min-width: 0;
+}
+
+.sound-name {
+  font-size: 0.86em;
+  font-weight: 600;
+  color: var(--af-ink);
+  white-space: nowrap;
+}
+
+.sound-name span {
+  font-weight: 400;
+  color: var(--af-ink-3);
+}
+
+.sound-bar {
+  height: 0.5em;
+  border-radius: 99em;
+  background: var(--af-sunken);
+  overflow: hidden;
+}
+
+.sound-bar i {
+  display: block;
+  width: var(--v);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--s);
+}
+
+.spark {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.spark .spark-line {
+  fill: none;
+  stroke: var(--af-brand);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.spark .spark-area {
+  fill: var(--af-brand-soft);
+  stroke: none;
+}
+
+.spark .spark-grid {
+  stroke: var(--af-line);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+
+.spark .spark-dot {
+  fill: var(--af-surface);
+  stroke: var(--af-brand);
+  stroke-width: 3;
+}
+
+/* Privacy diagram: what stays on the Mac and the only thing that leaves it. */
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+}
+
+.flow-zone {
+  border: 1.5px dashed var(--af-line-strong);
+  border-radius: 1.25em;
+  padding: 1em 1.1em 1.1em;
+}
+
+.flow-zone > .flow-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-bottom: 0.8em;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--af-ink-3);
+}
+
+.flow-steps {
+  display: flex;
+  align-items: stretch;
+  gap: 0.55em;
+}
+
+.flow-step {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  border: 1px solid var(--af-line);
+  border-radius: 0.9em;
+  background: var(--af-surface);
+  padding: 0.75em 0.85em;
+  min-width: 0;
+}
+
+.flow-step .ico {
+  width: 1.35em;
+  height: 1.35em;
+  color: var(--af-brand);
+}
+
+.flow-step b {
+  font-size: 0.9em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.flow-step span {
+  font-size: 0.74em;
+  line-height: 1.3;
+  color: var(--af-ink-3);
+}
+
+.flow-arrow {
+  flex: none;
+  align-self: center;
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--af-line-strong);
+}
+
+.flow-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding-left: 1.2em;
+  font-size: 0.82em;
+  font-weight: 600;
+  color: var(--af-brand-ink);
+}
+
+.flow-link .ico {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.flow-out {
+  border-style: solid;
+  border-color: var(--af-line);
+  background: var(--af-sunken);
+}

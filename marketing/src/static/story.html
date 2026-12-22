@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>AccentForge · storia 1080 × 1920</title>
+<link rel="stylesheet" href="../af.css">
+<link rel="stylesheet" href="static.css">
+<style>
+  /* Logo and text stay inside the area that story interfaces leave free (top ~250px). */
+  .canvas { --w: 1080px; --h: 1920px; display: flex; flex-direction: column; align-items: center; padding: 236px 0 0; text-align: center; }
+  af-lockup { font-size: 60px; }
+  h1 { margin-top: 52px; font-size: 92px; max-width: 960px; }
+  .lede { margin-top: 28px; font-size: 38px; max-width: 800px; }
+  /* The medium-width window at its own size, running off the bottom edge. */
+  af-win { margin-top: 64px; width: 820px; --view-h: 1300px; border-radius: 22px 22px 0 0; text-align: left; }
+  /* Without a screenshot: the drawn motif. */
+  .result { margin-top: 110px; width: 900px; font-size: 26px; text-align: left; }
+  .result af-ring { font-size: 23px; }
+</style>
+</head>
+<body>
+<div class="canvas glow">
+  <af-lockup></af-lockup>
+  <h1 class="display" data-en="English pronunciation, <span class='brand-ink'>sound by sound.</span>">La pronuncia inglese, <span class="brand-ink">suono per suono.</span></h1>
+  <p class="lede" data-en="Listen, record, see which sounds to polish.">Ascolta, registra, guarda quali suoni rifinire.</p>
+  <af-win shots="drill-result-light-820, drill-word-light-820, drill-result-light-1280">
+    <template>
+      <div class="result card">
+        <div class="result-top">
+          <af-ring value="68" state="near"></af-ring>
+          <div class="result-words">
+            <af-tok state="good">I</af-tok><af-tok state="off" selected>think</af-tok><af-tok state="near">three</af-tok><af-tok state="good">of</af-tok><af-tok state="off">them</af-tok><af-tok state="good">are</af-tok><af-tok state="good">coming</af-tok>
+          </div>
+        </div>
+        <div class="result-word">
+          <div class="result-word-head"><span class="display">think</span><span class="badge off"><af-ico name="off"></af-ico>da rivedere</span></div>
+          <div class="chips">
+            <div class="chips-key"><div>atteso</div><div>rilevato</div></div>
+            <div class="chips-list">
+              <af-chip exp="θ" det="t" score="28" state="off" note="sostituito"></af-chip>
+              <af-chip exp="ɪ" det="ɪ" score="86" state="good"></af-chip>
+              <af-chip exp="ŋ" det="ŋ" score="91" state="good"></af-chip>
+              <af-chip exp="k" det="k" score="86" state="good"></af-chip>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </af-win>
+</div>
+<script src="../af.js"></script>
+</body>
+</html>

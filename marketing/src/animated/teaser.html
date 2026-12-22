@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>AccentForge · teaser</title>
+<link rel="stylesheet" href="../af.css">
+<link rel="stylesheet" href="../static/static.css">
+<style>
+  /*
+   * Walk-through in six steps: listen → record → scored words → sound detail → conversation →
+   * progress. 17 seconds. It opens and closes on the same title card, so it can also loop.
+   *
+   *   teaser.html               1920 × 1080
+   *   teaser.html?format=tall   1080 × 1920
+   *
+   * The right-hand panel shows real screenshots (only the page, without the navigation column).
+   * A step whose screenshot is missing shows the drawn illustration instead.
+   */
+  .canvas { --w: 1920px; --h: 1080px; }
+  .canvas.tall { --w: 1080px; --h: 1920px; }
+
+  /* Title card: first and last frame. */
+  #title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; text-align: center; }
+  #title af-lockup { font-size: 88px; }
+  #title h1 { font-size: 92px; max-width: 1300px; }
+  #title .facts { font-size: 26px; justify-content: center; }
+  #title .site { font-size: 26px; }
+  .tall #title { padding: 0 80px; gap: 56px; }
+  .tall #title af-lockup { font-size: 84px; }
+  .tall #title h1 { font-size: 104px; }
+  .tall #title .facts { font-size: 30px; flex-direction: column; align-items: center; }
+  .tall #title .site { font-size: 30px; }
+
+  #walk { position: absolute; inset: 0; opacity: 0; }
+  #corner { position: absolute; left: 110px; top: 104px; font-size: 48px; }
+
+  .caps { position: absolute; left: 110px; top: 330px; width: 600px; }
+  .cap { position: absolute; inset: 0 0 auto 0; display: flex; flex-direction: column; align-items: flex-start; gap: 30px; opacity: 0; }
+  .cap .eyebrow { font-size: 25px; }
+  .cap h2 { font-size: 70px; }
+
+  .steps { position: absolute; left: 110px; top: 984px; display: flex; gap: 12px; }
+  .steps span { position: relative; width: 64px; height: 8px; border-radius: 99px; background: var(--af-line); overflow: hidden; }
+  .steps i { position: absolute; inset: 0; border-radius: inherit; background: var(--af-brand); opacity: 0; }
+
+  /* The panel: a screenshot at its own size, never enlarged. */
+  #win { position: absolute; left: 800px; top: 110px; width: 1040px; --view-h: 860px; border-radius: 28px; }
+  #win-fallback { position: absolute; left: 860px; top: 280px; width: 900px; font-size: 27px; }
+  #win-fallback af-ring { font-size: 24px; }
+
+  /* Drawn stand-ins share the panel's place, centered in it. */
+  .illus-slot { position: absolute; left: 800px; top: 110px; width: 1040px; height: 860px; display: flex; align-items: center; justify-content: center; }
+  .illus-card { width: 900px; padding: 44px; font-size: 27px; opacity: 0; }
+
+  /* The sounds of one word, enlarged: under the caption, next to the panel. */
+  .callout { position: absolute; left: 110px; top: 652px; display: flex; flex-direction: column; gap: 16px; padding: 26px 30px 24px; opacity: 0; box-shadow: 0 40px 80px -30px var(--af-shadow-tint), 0 0 0 1px var(--af-line); border: 0; border-radius: var(--radius-card); }
+  .callout .chips { font-size: 29px; }
+  .callout p { font-size: 22px; font-weight: 500; color: var(--af-ink-2); }
+  .callout p b { color: var(--af-ink); font-weight: 600; }
+
+  /* Vertical: caption on top, panel below, inside the area that story interfaces leave free. */
+  .tall #corner { left: 0; right: 0; top: 190px; justify-content: center; display: flex; font-size: 52px; }
+  .tall .caps { left: 90px; top: 320px; width: 900px; }
+  .tall .cap { align-items: center; text-align: center; gap: 28px; }
+  .tall .cap .eyebrow { font-size: 28px; }
+  .tall .cap h2 { font-size: 72px; }
+  .tall .steps { left: 0; right: 0; top: 1610px; justify-content: center; }
+  .tall #win { left: 186px; top: 660px; width: 708px; --view-h: 880px; }
+  .tall #win-fallback { left: 90px; top: 760px; width: 900px; font-size: 26px; }
+  .tall .illus-slot { left: 90px; top: 660px; width: 900px; height: 880px; }
+  .tall .illus-card { padding: 40px; font-size: 28px; }
+  .tall .callout { left: 196px; top: 1186px; gap: 20px; padding: 32px 38px 30px; border-radius: var(--radius-stage); }
+  .tall .callout .chips { font-size: 36px; }
+  .tall .callout p { font-size: 27px; }
+</style>
+</head>
+<body>
+<div class="canvas glow">
+  <div id="walk">
+    <af-lockup id="corner"></af-lockup>
+
+    <div class="caps">
+      <div class="cap" id="cap1"><span class="eyebrow"><af-ico name="speaker"></af-ico>Ascolta</span><h2 class="display">Ascolta la frase dalla <span class="brand-ink">voce modello.</span></h2></div>
+      <div class="cap" id="cap2"><span class="eyebrow"><af-ico name="mic"></af-ico>Registra</span><h2 class="display">Ripetila <span class="brand-ink">ad alta voce.</span></h2></div>
+      <div class="cap" id="cap3"><span class="eyebrow"><af-ico name="good"></af-ico>Feedback</span><h2 class="display">Ogni parola ha il suo esito: <span class="brand-ink">bene, quasi, da rivedere.</span></h2></div>
+      <div class="cap" id="cap4"><span class="eyebrow"><af-ico name="drill"></af-ico>Suono per suono</span><h2 class="display">Apri una parola: <span class="brand-ink">suono atteso e suono rilevato.</span></h2></div>
+      <div class="cap" id="cap5"><span class="eyebrow"><af-ico name="conversation"></af-ico>Conversazione</span><h2 class="display">Poi parla davvero, <span class="brand-ink">in una conversazione.</span></h2></div>
+      <div class="cap" id="cap6"><span class="eyebrow"><af-ico name="progress"></af-ico>Progressi</span><h2 class="display">E segui i tuoi suoni <span class="brand-ink">nel tempo.</span></h2></div>
+    </div>
+
+    <div class="steps"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+
+    <af-win id="win" bar="none" crop="main">
+      <af-layer id="l-idle" data-screen="drill-idle"></af-layer>
+      <af-layer id="l-rec" data-screen="drill-recording"></af-layer>
+      <af-layer id="l-result" data-screen="drill-result"></af-layer>
+      <af-layer id="l-word" data-screen="drill-word"></af-layer>
+      <af-layer id="l-conv" data-screen="conversation"></af-layer>
+      <af-layer id="l-prog" data-screen="progress"></af-layer>
+      <template>
+        <div class="result card" id="win-fallback">
+          <div class="result-top">
+            <af-ring value="68" state="near"></af-ring>
+            <div class="result-words">
+              <af-tok state="good">I</af-tok><af-tok state="off" selected>think</af-tok><af-tok state="near">three</af-tok><af-tok state="good">of</af-tok><af-tok state="off">them</af-tok><af-tok state="good">are</af-tok><af-tok state="good">coming</af-tok>
+            </div>
+          </div>
+        </div>
+      </template>
+    </af-win>
+
+    <div class="illus-slot"><div class="illus-card card" id="ill-conv"><af-illus kind="conversation"></af-illus></div></div>
+    <div class="illus-slot"><div class="illus-card card" id="ill-prog"><af-illus kind="progress"></af-illus></div></div>
+
+    <div class="callout card" id="callout">
+      <div class="chips">
+        <div class="chips-key"><div>atteso</div><div>rilevato</div></div>
+        <div class="chips-list">
+          <af-chip exp="θ" det="t" score="28" state="off" note="sostituito"></af-chip>
+          <af-chip exp="ɪ" det="ɪ" score="86" state="good"></af-chip>
+          <af-chip exp="ŋ" det="ŋ" score="91" state="good"></af-chip>
+          <af-chip exp="k" det="k" score="86" state="good"></af-chip>
+        </div>
+      </div>
+      <p><b>think</b>: il TH è uscito come una T.</p>
+    </div>
+  </div>
+
+  <div id="title">
+    <af-lockup></af-lockup>
+    <h1 class="display">La pronuncia inglese, <span class="brand-ink">suono per suono.</span></h1>
+    <div class="facts">
+      <span class="fact"><af-ico name="voice"></af-ico>Per chi parla italiano</span>
+      <span class="fact"><af-ico name="headphones"></af-ico>Americano o britannico</span>
+      <span class="fact"><af-ico name="system"></af-ico>App per Mac</span>
+    </div>
+    <span class="site">giorgiolovecchio.com</span>
+  </div>
+</div>
+
+<script>
+  // Before the components start: pick the layout and the screenshots that fit it.
+  {
+    const tall = new URLSearchParams(location.search).get("format") === "tall";
+    document.querySelector(".canvas").classList.toggle("tall", tall);
+    for (const layer of document.querySelectorAll("af-layer")) {
+      const screen = layer.dataset.screen;
+      // Vertical: the narrow layout only if it was captured at 2x, otherwise the medium one 1:1.
+      layer.setAttribute("shots", tall ? `${screen}-light-390@2x, ${screen}-light-820` : `${screen}-light-1280`);
+    }
+  }
+</script>
+<script src="../af.js"></script>
+<script>
+  AF.ready.then(() => {
+    const S = [1500, 3500, 5400, 8000, 10600, 12800]; // start of each step
+    const OUTRO = 15000;
+    const tl = new AF.Timeline(17000);
+    const win = document.querySelector("#win");
+    const has = (id) => Boolean(win?.has(id));
+
+    // Title card at both ends.
+    tl.key("#title", "opacity", [[0, 1], [1150, 1], [1500, 0, "in"], [OUTRO, 0], [OUTRO + 450, 1, "out"]]);
+    tl.key("#title", "scale", [[1150, 1], [1500, 1.03, "in"], [OUTRO, 0.97], [OUTRO + 450, 1, "out"]]);
+    tl.key("#walk", "opacity", [[1400, 0], [1800, 1, "out"], [OUTRO - 250, 1], [OUTRO + 50, 0, "in"]]);
+
+    // Captions and step marks.
+    S.forEach((at, i) => {
+      const until = (S[i + 1] ?? OUTRO) - 280;
+      tl.show(`#cap${i + 1}`, at + (i === 0 ? 150 : 0), until, { dur: 420, rise: 20, out: 260 });
+      tl.key(document.querySelectorAll(".steps i")[i], "opacity", [[at, 0], [at + 320, 1, "out"]]);
+    });
+
+    // Which picture each step shows: the first available of its list.
+    const pick = (...ids) => ids.find(has) ?? null;
+    const steps = [
+      { at: S[0], layer: pick("l-idle", "l-rec", "l-result") },
+      { at: S[1], layer: pick("l-rec", "l-idle", "l-result") },
+      { at: S[2], layer: pick("l-result", "l-word", "l-rec", "l-idle") },
+      { at: S[3], layer: pick("l-result", "l-word", "l-rec", "l-idle") },
+      { at: S[3] + 1300, layer: pick("l-word", "l-result", "l-rec", "l-idle") },
+      { at: S[4], layer: pick("l-conv"), illus: "#ill-conv" },
+      { at: S[5], layer: pick("l-prog"), illus: "#ill-prog" },
+    ];
+
+    // Layers come later in the page as the steps go on, so a new one simply fades in on top.
+    const order = ["l-idle", "l-rec", "l-result", "l-word", "l-conv", "l-prog"];
+    const X = 380; // cross-fade
+    for (const id of order.filter(has)) {
+      const keys = [[0, 0]];
+      let on = false;
+      steps.forEach((step, i) => {
+        const mine = step.layer === id;
+        if (mine && !on) keys.push([step.at, 0], [step.at + X, 1, "inOut"]);
+        if (!mine && on) {
+          // Stay until the next picture covers this one; if nothing covers it, fade away.
+          if (step.layer && order.indexOf(step.layer) > order.indexOf(id)) keys.push([step.at + X, 1], [step.at + X + 1, 0, "linear"]);
+          else keys.push([step.at, 1], [step.at + X, 0, "inOut"]);
+        }
+        on = mine;
+        if (i === steps.length - 1 && on) keys.push([OUTRO, 1]);
+      });
+      tl.key(`#${id}`, "opacity", keys);
+    }
+
+    // The panel itself hides while an illustration is shown in its place.
+    if (win) {
+      const keys = [[0, 1]];
+      let shown = true;
+      for (const step of steps) {
+        const want = Boolean(step.layer);
+        if (want !== shown) keys.push([step.at, shown ? 1 : 0], [step.at + X, want ? 1 : 0, "inOut"]);
+        shown = want;
+      }
+      tl.key(win, "opacity", keys);
+      tl.key(win, "y", [[1400, 26], [1900, 0, "out"]]);
+    } else {
+      tl.show("#win-fallback", S[0], S[4] - 280);
+    }
+    steps.forEach((step, i) => {
+      if (!step.illus || step.layer) return;
+      tl.show(step.illus, step.at + 60, (steps[i + 1]?.at ?? OUTRO) - 280, { dur: 450, rise: 24, out: 260 });
+    });
+
+    // Scroll: the result first shows the stage, then moves down to the words, then to one word.
+    if (win) {
+      const scrolls = (id, keys) => tl.fn(keys, (v) => win.scrollTo(id, v));
+      const max = (id) => win.maxScroll(id);
+      const resultId = steps[2].layer;
+      const wordId = steps[4].layer;
+      if (resultId === "l-result" || resultId === "l-word") {
+        const a = Math.min(win.anchor(resultId, "results"), max(resultId));
+        const b = Math.min(win.anchor(resultId, "word"), max(resultId));
+        scrolls(resultId, [[S[2] + 550, 0], [S[2] + 1500, a, "inOut"], [S[3] + 150, a], [S[3] + 1050, b, "inOut"]]);
+        if (wordId && wordId !== resultId && wordId === "l-word") {
+          // Same place as the picture under it, then down to "practise only this word".
+          const c = Math.min(b, max(wordId));
+          const d = Math.min(win.anchor(wordId, "practice"), max(wordId));
+          scrolls(wordId, [[S[3] + 1300 + X, c], [S[3] + 2350, d, "inOut"]]);
+        }
+      }
+    }
+
+    // The sounds of one word, large enough to read on a phone.
+    tl.key("#callout", "opacity", [[S[3] + 500, 0], [S[3] + 820, 1, "out"], [S[4] - 300, 1], [S[4] - 40, 0, "in"]]);
+    tl.key("#callout", "scale", [[S[3] + 500, 0.9], [S[3] + 900, 1, "back"]]);
+    tl.key("#callout", "y", [[S[3] + 500, 24], [S[3] + 900, 0, "out"]]);
+
+    tl.start();
+  });
+</script>
+</body>
+</html>

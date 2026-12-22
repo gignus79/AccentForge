@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AccentForge: English pronunciation, sound by sound</title>
+<meta name="author" content="Giorgio Lovecchio">
+<link rel="stylesheet" href="../src/af.css">
+<link rel="stylesheet" href="../src/static/static.css">
+<link rel="stylesheet" href="pitch.css">
+</head>
+<body>
+
+<!-- 1 · Cover -->
+<section class="slide canvas glow cover">
+  <div class="body">
+    <div class="copy">
+      <af-lockup></af-lockup>
+      <h1 class="display">English pronunciation, <span class="brand-ink">sound by sound.</span></h1>
+      <p class="lede">A Mac app made for Italian speakers: listen, record and see which sound to polish, word by word.</p>
+      <p class="by">An independent project by <b>Giorgio Lovecchio</b> · giorgiolovecchio.com</p>
+    </div>
+    <af-win bar="none" crop="main" scroll="results" shots="drill-result-light-1280, drill-word-light-1280" alt="AccentForge screen: the score of the sentence and the words with their outcome.">
+      <template>
+        <div class="result card">
+          <div class="result-top">
+            <af-ring value="68" state="near"></af-ring>
+            <div class="result-words">
+              <af-tok state="good">I</af-tok><af-tok state="off" selected>think</af-tok><af-tok state="near">three</af-tok><af-tok state="good">of</af-tok><af-tok state="off">them</af-tok><af-tok state="good">are</af-tok><af-tok state="good">coming</af-tok>
+            </div>
+          </div>
+          <div class="result-word">
+            <div class="result-word-head"><span class="display">think</span><span class="badge off"><af-ico name="off"></af-ico>da rivedere</span></div>
+            <div class="chips">
+              <div class="chips-key"><div>atteso</div><div>rilevato</div></div>
+              <div class="chips-list">
+                <af-chip exp="θ" det="t" score="28" state="off" note="sostituito"></af-chip>
+                <af-chip exp="ɪ" det="ɪ" score="86" state="good"></af-chip>
+                <af-chip exp="ŋ" det="ŋ" score="91" state="good"></af-chip>
+                <af-chip exp="k" det="k" score="86" state="good"></af-chip>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+    </af-win>
+  </div>
+</section>
+
+<!-- 2 · Problem -->
+<section class="slide canvas glow">
+  <header>
+    <span class="eyebrow">The problem</span>
+    <h2 class="display">Understanding English is not enough: <span class="brand-ink">you need to be understood.</span></h2>
+  </header>
+  <div class="body cols">
+    <ul class="points">
+      <li><span class="pt-ico"><af-ico name="voice"></af-ico></span><div><b>Sounds Italian does not have</b><p>TH, the aspirated H, short and long vowels, the schwa: Italian speakers tend to replace them with the closest sound of their own language.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="near"></af-ico></span><div><b>A grade does not say where</b><p>An overall score or a “well done” does not tell you which sound is wrong, or in which word.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="repeat"></af-ico></span><div><b>Improving means repeating</b><p>The same word, many times. In front of someone it is uncomfortable; uploading your own voice to an online service puts many people off.</p></div></li>
+    </ul>
+    <div class="visual card swaps">
+      <div class="swaps-title">Typical substitutions</div>
+      <div class="swap"><span class="swap-word">think</span><span class="sound-ipa off">θ</span><af-ico name="arrow"></af-ico><span class="sound-ipa plain">t</span><span class="swap-note">sounds like “tink”</span></div>
+      <div class="swap"><span class="swap-word">this</span><span class="sound-ipa off">ð</span><af-ico name="arrow"></af-ico><span class="sound-ipa plain">d</span><span class="swap-note">sounds like “dis”</span></div>
+      <div class="swap"><span class="swap-word">ship</span><span class="sound-ipa near">ɪ</span><af-ico name="arrow"></af-ico><span class="sound-ipa plain">iː</span><span class="swap-note">gets confused with “sheep”</span></div>
+      <div class="swap"><span class="swap-word">house</span><span class="sound-ipa off">h</span><af-ico name="arrow"></af-ico><span class="sound-ipa plain">–</span><span class="swap-note">the H is not heard</span></div>
+    </div>
+  </div>
+  <footer class="foot"><af-lockup></af-lockup><span class="site">giorgiolovecchio.com</span><span class="n">2</span></footer>
+</section>
+
+<!-- 3 · Idea -->
+<section class="slide canvas glow">
+  <header>
+    <span class="eyebrow">The idea</span>
+    <h2 class="display">A coach that tells you <span class="brand-ink">which sound</span>, not just how well.</h2>
+    <p class="lede">AccentForge scores pronunciation word by word and sound by sound, and explains in Italian how to fix it.</p>
+  </header>
+  <div class="body">
+    <div class="stack">
+      <div class="tiles tiles-3">
+        <div class="tile"><span class="pt-ico"><af-ico name="drill"></af-ico></span><b>Scoring on your Mac</b><p>A local scorer recognises the sounds you pronounced and compares them with the expected ones.</p></div>
+        <div class="tile"><span class="pt-ico"><af-ico name="text"></af-ico></span><b>Explanations in Italian</b><p>Claude turns the errors found by the scorer into practical advice: where to put your tongue, what to change.</p></div>
+        <div class="tile"><span class="pt-ico"><af-ico name="headphones"></af-ico></span><b>American or British</b><p>Choose your reference accent: the model voice and the scoring follow it.</p></div>
+      </div>
+      <div class="card sentence">
+        <div class="result-words">
+          <af-tok state="good">I</af-tok><af-tok state="off">think</af-tok><af-tok state="near">three</af-tok><af-tok state="good">of</af-tok><af-tok state="off">them</af-tok><af-tok state="good">are</af-tok><af-tok state="good">coming</af-tok><af-tok state="good">on</af-tok><af-tok state="near">Thursday</af-tok>
+        </div>
+        <div class="legend">
+          <span class="badge good"><af-ico name="good"></af-ico>bene</span>
+          <span class="badge near"><af-ico name="near"></af-ico>quasi</span>
+          <span class="badge off"><af-ico name="off"></af-ico>da rivedere</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><af-lockup></af-lockup><span class="site">giorgiolovecchio.com</span><span class="n">3</span></footer>
+</section>
+
+<!-- 4 · Practice loop -->
+<section class="slide canvas glow">
+  <header>
+    <span class="eyebrow"><af-ico name="drill"></af-ico>Practice</span>
+    <h2 class="display">Listen, record, look, <span class="brand-ink">repeat.</span></h2>
+  </header>
+  <div class="body cols-visual-right">
+    <ol class="points steps">
+      <li><span class="pt-ico"></span><div><b>Listen to the model sentence</b><p>At normal or slowed-down speed, in the accent you chose.</p></div></li>
+      <li><span class="pt-ico"></span><div><b>Record your voice</b><p>With a click, or by holding the space bar while you speak.</p></div></li>
+      <li><span class="pt-ico"></span><div><b>Look at the result</b><p>A score for the sentence and an outcome for every word.</p></div></li>
+      <li><span class="pt-ico"></span><div><b>Repeat only what needs it</b><p>Try the sentence again, or drill the single word until the sound is right.</p></div></li>
+    </ol>
+    <div class="stack">
+      <af-win bar="none" crop="main" shots="drill-idle-light-1280, drill-recording-light-1280, drill-result-light-1280" alt="Practice screen: the sentence to read, the button to listen to it and the one to record."></af-win>
+      <p class="note">Sentences are grouped by sound and by level. You can also add a text of your own: the app splits it into short sentences to practise one at a time.</p>
+    </div>
+  </div>
+  <footer class="foot"><af-lockup></af-lockup><span class="site">giorgiolovecchio.com</span><span class="n">4</span></footer>
+</section>
+
+<!-- 5 · Sound-by-sound feedback -->
+<section class="slide canvas glow">
+  <header>
+    <span class="eyebrow"><af-ico name="good"></af-ico>Feedback</span>
+    <h2 class="display">Every word gets an outcome. <span class="brand-ink">Every sound, a score.</span></h2>
+  </header>
+  <div class="body cols-visual-left">
+    <af-win bar="none" crop="main" scroll="results" shots="drill-result-light-1280, drill-word-light-1280" alt="Result of an attempt: score 68, words marked as good, almost or to review, and the sounds of the word think one by one.">
+      <template>
+        <div class="result card visual">
+          <div class="result-top">
+            <af-ring value="68" state="near"></af-ring>
+            <div class="result-words">
+              <af-tok state="good">I</af-tok><af-tok state="off" selected>think</af-tok><af-tok state="near">three</af-tok><af-tok state="good">of</af-tok><af-tok state="off">them</af-tok>
+            </div>
+          </div>
+          <div class="chips">
+            <div class="chips-key"><div>atteso</div><div>rilevato</div></div>
+            <div class="chips-list">
+              <af-chip exp="θ" det="t" score="28" state="off" note="sostituito"></af-chip>
+              <af-chip exp="ɪ" det="ɪ" score="86" state="good"></af-chip>
+              <af-chip exp="ŋ" det="ŋ" score="91" state="good"></af-chip>
+              <af-chip exp="k" det="k" score="86" state="good"></af-chip>
+            </div>
+          </div>
+        </div>
+      </template>
+    </af-win>
+    <ul class="points">
+      <li><span class="pt-ico"><af-ico name="near"></af-ico></span><div><b>Three outcomes, never colour alone</b><p>Bene (good), quasi (almost), da rivedere (to review): each has its own icon, label and underline.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="layout"></af-ico></span><div><b>Expected sound and detected sound</b><p>Pick a word: for each sound you see what was expected, what was recognised and the score.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="speaker"></af-ico></span><div><b>The model and you, side by side</b><p>Replay the word as the model voice says it, and then your own.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="mic"></af-ico></span><div><b>Drill just that word</b><p>A short tip in Italian and a focused exercise on the sound to fix.</p></div></li>
+    </ul>
+  </div>
+  <footer class="foot"><af-lockup></af-lockup><span class="site">giorgiolovecchio.com</span><span class="n">5</span></footer>
+</section>
+
+<!-- 6 · Conversation -->
+<section class="slide canvas glow">
+  <header>
+    <span class="eyebrow"><af-ico name="conversation"></af-ico>Conversation</span>
+    <h2 class="display">Then you actually talk, <span class="brand-ink">out loud.</span></h2>
+  </header>
+  <div class="body cols-visual-right">
+    <ul class="points">
+      <li><span class="pt-ico"><af-ico name="layout"></af-ico></span><div><b>Concrete situations</b><p>Job interview, work meeting, travel, restaurant, small talk. Or describe the situation yourself.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="speaker"></af-ico></span><div><b>A partner who answers out loud</b><p>You speak freely in English and the conversation moves on, turn after turn.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="good"></af-ico></span><div><b>At every turn</b><p>A pronunciation score, corrections and a more natural way to say the same thing.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="progress"></af-ico></span><div><b>Pace and fluency</b><p>Words per minute, pauses and fillers, measured on your speech.</p></div></li>
+    </ul>
+    <af-win bar="none" crop="main" shots="conversation-light-1280, conversation-summary-light-1280" alt="Conversation screen: your partner’s turns and yours, with the pronunciation score and the corrections.">
+      <template><div class="visual card"><af-illus kind="conversation"></af-illus></div></template>
+    </af-win>
+  </div>
+  <footer class="foot"><af-lockup></af-lockup><span class="site">giorgiolovecchio.com</span><span class="n">6</span></footer>
+</section>
+
+<!-- 7 · Progress -->
+<section class="slide canvas glow">
+  <header>
+    <span class="eyebrow"><af-ico name="progress"></af-ico>Progress</span>
+    <h2 class="display">Your weakest sounds, <span class="brand-ink">over time.</span></h2>
+  </header>
+  <div class="body cols-visual-left">
+    <af-win bar="none" crop="main" shots="progress-light-1280" alt="Progress screen: the score trend and the sounds to train.">
+      <template><div class="visual card"><af-illus kind="progress"></af-illus></div></template>
+    </af-win>
+    <ul class="points">
+      <li><span class="pt-ico"><af-ico name="progress"></af-ico></span><div><b>Score trend</b><p>Day by day, together with pace and fluency.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="drill"></af-ico></span><div><b>The sounds to work on</b><p>For each sound: how solid it is, and which other sound you usually swap it with.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="retry"></af-ico></span><div><b>Recovery session</b><p>“Allena i miei punti deboli” (train my weak points) prepares sentences built on the sounds you miss most.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="headphones"></af-ico></span><div><b>Sound guide</b><p>A card for each sound, with an explanation and words to listen to. Available offline too.</p></div></li>
+    </ul>
+  </div>
+  <footer class="foot"><af-lockup></af-lockup><span class="site">giorgiolovecchio.com</span><span class="n">7</span></footer>
+</section>
+
+<!-- 8 · Who judges, who explains -->
+<section class="slide canvas glow">
+  <header>
+    <span class="eyebrow">How the judgement is made</span>
+    <h2 class="display">The local scorer judges. <span class="brand-ink">Claude explains.</span></h2>
+  </header>
+  <div class="body cols">
+    <div class="visual card"><af-illus kind="privacy"></af-illus></div>
+    <ul class="points">
+      <li><span class="pt-ico"><af-ico name="system"></af-ico></span><div><b>The score is made on the Mac</b><p>An open-source acoustic model recognises the sounds in the recording; the scorer compares them with those the sentence requires.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="text"></af-ico></span><div><b>Claude only receives text</b><p>The sentence and the list of what the scorer found. Claude never hears the audio.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="lock"></af-ico></span><div><b>Claude adds no pronunciation errors</b><p>It only explains those the scorer detected: anything else is discarded before it reaches the screen.</p></div></li>
+    </ul>
+  </div>
+  <footer class="foot"><af-lockup></af-lockup><span class="site">giorgiolovecchio.com</span><span class="n">8</span></footer>
+</section>
+
+<!-- 9 · Privacy and control -->
+<section class="slide canvas glow">
+  <header>
+    <span class="eyebrow"><af-ico name="lock"></af-ico>Privacy and control</span>
+    <h2 class="display">Your voice <span class="brand-ink">never leaves your Mac.</span></h2>
+  </header>
+  <div class="body">
+    <div class="tiles tiles-2">
+      <div class="tile"><span class="pt-ico"><af-ico name="mic"></af-ico></span><b>Recordings stay on your computer</b><p>Audio is scored and stored locally. It is not uploaded anywhere.</p></div>
+      <div class="tile"><span class="pt-ico"><af-ico name="key"></af-ico></span><b>The key is yours</b><p>Explanations and conversations use your own Claude API key, kept in the macOS Keychain.</p></div>
+      <div class="tile"><span class="pt-ico"><af-ico name="progress"></af-ico></span><b>A monthly spending cap</b><p>You can set a limit: the app warns you as you get close and, once it is reached, stops calling Claude.</p></div>
+      <div class="tile"><span class="pt-ico"><af-ico name="system"></af-ico></span><b>It works offline too</b><p>Models are downloaded once. After that, pronunciation scoring and the sound guide work with no network and no key.</p></div>
+    </div>
+  </div>
+  <footer class="foot"><af-lockup></af-lockup><span class="site">giorgiolovecchio.com</span><span class="n">9</span></footer>
+</section>
+
+<!-- 10 · Accessibility -->
+<section class="slide canvas glow">
+  <header>
+    <span class="eyebrow"><af-ico name="keyboard"></af-ico>Accessibility</span>
+    <h2 class="display">Keyboard-friendly. <span class="brand-ink">Clear even without colour.</span></h2>
+  </header>
+  <div class="body cols-visual-right">
+    <ul class="points">
+      <li><span class="pt-ico"><af-ico name="keyboard"></af-ico></span><div><b>Everything from the keyboard</b><p>Every command can be reached without a mouse; the space bar records.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="voice"></af-ico></span><div><b>Labels for screen readers</b><p>Buttons, scores and outcomes have a name that assistive technology can read.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="good"></af-ico></span><div><b>Never colour alone</b><p>Each outcome has an icon, a label and a different underline style.</p></div></li>
+      <li><span class="pt-ico"><af-ico name="moon"></af-ico></span><div><b>Light and dark theme, resizable window</b><p>It follows the system, or you choose. The layout rearranges itself when you narrow the window.</p></div></li>
+    </ul>
+    <div class="pair">
+      <af-win scroll="results" shots="drill-result-light-390, drill-word-light-390" alt="The same screen in a narrow window, light theme."></af-win>
+      <af-win scroll="results" shots="drill-result-dark-390, drill-word-dark-390" alt="The same screen in a narrow window, dark theme."></af-win>
+    </div>
+  </div>
+  <footer class="foot"><af-lockup></af-lockup><span class="site">giorgiolovecchio.com</span><span class="n">10</span></footer>
+</section>
+
+<!-- 11 · Who it is for -->
+<section class="slide canvas glow">
+  <header>
+    <span class="eyebrow">Who it is for</span>
+    <h2 class="display">For people who already use English, <span class="brand-ink">and want to be understood better.</span></h2>
+  </header>
+  <div class="body">
+    <div class="stack">
+      <div class="tiles tiles-3">
+        <div class="tile"><span class="pt-ico"><af-ico name="conversation"></af-ico></span><b>People who work in English</b><p>Meetings, interviews, presentations: rehearse the sentences you will actually say.</p></div>
+        <div class="tile"><span class="pt-ico"><af-ico name="text"></af-ico></span><b>People who study or are about to move</b><p>An oral exam, a period abroad, a relocation.</p></div>
+        <div class="tile"><span class="pt-ico"><af-ico name="lock"></af-ico></span><b>People who prefer to practise alone</b><p>Repeat the same word ten times without feeling watched, and without uploading your voice online.</p></div>
+      </div>
+      <p class="note"><b>What it is not.</b> It is not a course to learn English from scratch and it does not replace a teacher: it trains the pronunciation and fluency of people who already speak English.</p>
+    </div>
+  </div>
+  <footer class="foot"><af-lockup></af-lockup><span class="site">giorgiolovecchio.com</span><span class="n">11</span></footer>
+</section>
+
+<!-- 12 · What is built, how to reach the author -->
+<section class="slide canvas glow">
+  <header>
+    <span class="eyebrow">The project</span>
+    <h2 class="display">What is in the app, <span class="brand-ink">and how to get in touch.</span></h2>
+  </header>
+  <div class="body cols-last">
+    <div class="tile">
+      <div class="tile-title">Built and working</div>
+      <ul class="checks">
+        <li><af-ico name="good"></af-ico>Desktop app for macOS, on Macs with Apple silicon</li>
+        <li><af-ico name="good"></af-ico>Sentence practice, with sound-by-sound feedback</li>
+        <li><af-ico name="good"></af-ico>Spoken conversation, with corrections at every turn</li>
+        <li><af-ico name="good"></af-ico>Progress, weak sounds and a recovery session</li>
+        <li><af-ico name="good"></af-ico>Sound guide available offline</li>
+        <li><af-ico name="good"></af-ico>American and British accent, light and dark theme</li>
+      </ul>
+    </div>
+    <div class="tile">
+      <div class="tile-title">Stated limits</div>
+      <ul class="checks plain">
+        <li><af-ico name="arrow"></af-ico>Interface and explanations are in Italian: it is made for Italian speakers.</li>
+        <li><af-ico name="arrow"></af-ico>Errors on consonants such as TH and H are detected reliably; subtle differences between vowels are sometimes missed.</li>
+        <li><af-ico name="arrow"></af-ico>The acoustic model leans towards American English: British variants are accepted.</li>
+      </ul>
+    </div>
+    <div class="tile contact">
+      <div class="who">Giorgio Lovecchio</div>
+      <div class="role">Author of the project, independent</div>
+      <div class="url">giorgiolovecchio.com</div>
+      <p class="rights">The source code is public on GitHub. All rights reserved.</p>
+    </div>
+  </div>
+  <footer class="foot"><af-lockup></af-lockup><span class="site">giorgiolovecchio.com</span><span class="n">12</span></footer>
+</section>
+
+<script src="../src/af.js"></script>
+</body>
+</html>

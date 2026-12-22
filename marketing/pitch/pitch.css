@@ -1,0 +1,487 @@
+/*
+ * AccentForge pitch: 16:9 pages of 1280 × 720 CSS pixels, printed to PDF by the build
+ * (node marketing/build.mjs --only pitch). Tokens and components come from ../src/af.css.
+ * Open pitch-it.html or pitch-en.html in a browser to read the slides one under the other.
+ */
+@page {
+  size: 1280px 720px;
+  margin: 0;
+}
+
+body {
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.slide {
+  --w: 1280px;
+  --h: 720px;
+  display: flex;
+  flex-direction: column;
+  padding: 46px 64px 0;
+  break-after: page;
+  break-inside: avoid;
+}
+
+.slide:last-of-type {
+  break-after: auto;
+}
+
+/* On screen: a gap between slides. Never in the PDF. */
+@media screen {
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 0;
+    background: var(--af-sunken);
+  }
+}
+
+/* ---------------------------------------------------------------- frame of a slide */
+
+.slide > header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.slide .eyebrow {
+  font-size: 15px;
+}
+
+.slide h2 {
+  font-size: 42px;
+  max-width: 1040px;
+}
+
+.slide .lede {
+  max-width: 900px;
+  font-size: 20px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-items: center;
+  gap: 48px;
+  padding: 26px 0 24px;
+}
+
+.cols {
+  grid-template-columns: 1fr 1fr;
+}
+
+.cols-visual-right {
+  grid-template-columns: 500px 1fr;
+}
+
+.cols-visual-left {
+  grid-template-columns: 1fr 500px;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 52px;
+  border-top: 1px solid var(--af-line);
+  font-size: 14px;
+  color: var(--af-ink-3);
+}
+
+.foot af-lockup {
+  font-size: 22px;
+}
+
+.foot .site {
+  margin-left: auto;
+  margin-right: 28px;
+}
+
+.foot .n {
+  min-width: 1.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- content blocks */
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.points li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.pt-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--af-brand-soft);
+  color: var(--af-brand-ink);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.points b,
+.tile b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.points p,
+.tile p {
+  margin-top: 3px;
+  font-size: 16.5px;
+  line-height: 1.4;
+  color: var(--af-ink-2);
+  text-wrap: pretty;
+}
+
+.tiles {
+  display: grid;
+  gap: 18px;
+  align-self: stretch;
+  align-content: center;
+}
+
+.tiles-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.tiles-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--af-line);
+  border-radius: 20px;
+  background: var(--af-surface);
+  padding: 22px 24px 24px;
+}
+
+.tile .pt-ico {
+  margin-bottom: 10px;
+}
+
+.note {
+  border-radius: 14px;
+  background: var(--af-sunken);
+  padding: 13px 18px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--af-ink-2);
+}
+
+.note b {
+  color: var(--af-ink);
+  font-weight: 600;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-self: stretch;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Screenshots: the page only (no navigation column), in a plain rounded frame. */
+.slide af-win {
+  width: 100%;
+  --view-h: 392px;
+  border-radius: 18px;
+}
+
+.visual.card {
+  padding: 26px 28px;
+  font-size: 17px;
+}
+
+/* The drawn stand-ins of two screens and the data-flow diagram, sized for a slide. */
+.visual.card:has(.illus-progress) {
+  padding: 22px 26px;
+  font-size: 15px;
+}
+
+.visual.card:has(.flow) {
+  padding: 24px;
+  font-size: 16px;
+}
+
+/* A slide whose screenshot is missing and has no stand-in: the text takes the whole width.
+   (:has() cannot be nested in :has(), hence the two separate conditions.) */
+.body:has(> .no-shot):not(:has(af-win, .visual)) {
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-content: center;
+}
+
+.body:has(> .no-shot):not(:has(af-win, .visual)) .points {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px 48px;
+}
+
+.pair:not(:has(af-win)) {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- single slides */
+
+/* Cover */
+.cover {
+  padding-top: 0;
+}
+
+.cover .body {
+  grid-template-columns: 540px 1fr;
+  gap: 56px;
+  padding: 0;
+}
+
+.cover .copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.cover af-lockup {
+  font-size: 44px;
+}
+
+.cover h1 {
+  font-size: 62px;
+}
+
+.cover .lede {
+  font-size: 21px;
+}
+
+.cover .by {
+  margin-top: 6px;
+  font-size: 16px;
+  color: var(--af-ink-3);
+}
+
+.cover .by b {
+  color: var(--af-ink);
+  font-weight: 600;
+}
+
+.cover af-win {
+  --view-h: 500px;
+}
+
+.cover .result {
+  font-size: 15px;
+}
+
+.cover .result af-ring {
+  font-size: 13.5px;
+}
+
+/* Typical substitutions (the problem) */
+.swaps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.swaps-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--af-ink-3);
+}
+
+.swap {
+  display: grid;
+  grid-template-columns: 110px 52px 22px 52px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.swap-word {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.swap .sound-ipa {
+  font-size: 22px;
+  height: 46px;
+}
+
+.swap .ico {
+  width: 22px;
+  height: 22px;
+  color: var(--af-line-strong);
+}
+
+.swap-note {
+  font-size: 16px;
+  color: var(--af-ink-2);
+}
+
+/* The scored sentence (the idea) */
+.sentence {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 24px;
+}
+
+.sentence .result-words {
+  font-size: 20px;
+  flex-wrap: nowrap;
+}
+
+.legend {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  font-size: 16px;
+}
+
+/* Numbered steps (the practice loop) */
+.steps {
+  counter-reset: step;
+}
+
+.steps li {
+  counter-increment: step;
+}
+
+.steps .pt-ico::before {
+  content: counter(step);
+}
+
+/* Two narrow windows side by side (accessibility) */
+.pair {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+}
+
+.pair af-win {
+  width: 232px;
+  --view-h: 380px;
+  border-radius: 16px;
+}
+
+/* Last slide */
+.cols-last {
+  flex: none;
+  grid-template-columns: 1.15fr 1fr 0.9fr;
+  gap: 20px;
+  align-items: stretch;
+  margin: auto 0;
+}
+
+.cols-last .tile {
+  gap: 0;
+}
+
+.tile-title {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--af-ink-3);
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.checks li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--af-ink);
+  text-wrap: pretty;
+}
+
+.checks .ico {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--af-good);
+  stroke-width: 2.6;
+}
+
+.checks.plain li {
+  color: var(--af-ink-2);
+}
+
+.checks.plain .ico {
+  color: var(--af-line-strong);
+  stroke-width: 2.2;
+}
+
+.contact {
+  justify-content: center;
+  border-color: transparent;
+  background: var(--af-brand-soft);
+}
+
+.contact .who {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.contact .role {
+  margin-top: 4px;
+  font-size: 16px;
+  color: var(--af-ink-2);
+}
+
+.contact .url {
+  margin-top: 20px;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--af-brand-ink);
+}
+
+.contact .rights {
+  margin-top: 20px;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--af-ink-2);
+}

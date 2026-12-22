@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>AccentForge · screenshot in cornice</title>
+<link rel="stylesheet" href="../af.css">
+<style>
+  /*
+   * One screenshot in a window frame, on the app's own background:
+   *   framed.html?shot=drill-result-light-1280              the whole page, as tall as it is
+   *   framed.html?shot=drill-result-light-390&view=844      a window 844 px tall, opened where
+   *                                                         the interesting part starts
+   * The page is exactly as large as the window plus its margin: the build reads that size.
+   */
+  body { background: var(--af-canvas); }
+  .canvas { --w: auto; --h: auto; display: inline-block; padding: 64px 72px 84px; }
+</style>
+</head>
+<body>
+<div class="canvas glow"></div>
+<script>
+  {
+    const q = new URLSearchParams(location.search);
+    const shot = q.get("shot") ?? "";
+    const m = /^(.*)-(light|dark)-(\d+)$/.exec(shot);
+    // Where a short window opens on a tall page (anchors are defined in af.js).
+    const START = { "drill-result": "results", "drill-word": "practice" };
+    if (m) {
+      document.documentElement.dataset.theme = m[2];
+      const win = document.createElement("af-win");
+      win.setAttribute("shots", shot);
+      win.style.width = `${m[3]}px`;
+      if (q.get("view")) {
+        win.style.setProperty("--view-h", `${q.get("view")}px`);
+        win.setAttribute("scroll", START[m[1]] ?? "0");
+      }
+      document.querySelector(".canvas").append(win);
+    }
+  }
+</script>
+<script src="../af.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>AccentForge · quadrato 1080 × 1080</title>
+<link rel="stylesheet" href="../af.css">
+<link rel="stylesheet" href="static.css">
+<style>
+  .canvas { --w: 1080px; --h: 1080px; display: flex; flex-direction: column; padding: 76px 80px 68px; }
+  af-lockup { font-size: 48px; }
+  h1 { margin-top: 40px; font-size: 72px; }
+  .lede { margin-top: 24px; font-size: 29px; max-width: 800px; }
+  .result { margin-top: auto; font-size: 20px; }
+  .result af-ring { font-size: 17.5px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 40px; font-size: 22px; }
+</style>
+</head>
+<body>
+<div class="canvas glow">
+  <af-lockup></af-lockup>
+  <h1 class="display" data-en="It tells you <span class='brand-ink'>which sound.</span> Not just “good job”.">Ti dice <span class="brand-ink">quale suono.</span> Non solo «bravo».</h1>
+  <p class="lede" data-en="AccentForge listens to your sentence and marks every word: good, almost, to review.">AccentForge ascolta la tua frase e segna ogni parola: bene, quasi, da rivedere.</p>
+  <div class="result card">
+    <div class="result-top">
+      <af-ring value="68" state="near"></af-ring>
+      <div class="result-words">
+        <af-tok state="good">I</af-tok><af-tok state="off" selected>think</af-tok><af-tok state="near">three</af-tok><af-tok state="good">of</af-tok><af-tok state="off">them</af-tok><af-tok state="good">are</af-tok><af-tok state="good">coming</af-tok>
+      </div>
+    </div>
+    <div class="result-word">
+      <div class="result-word-head"><span class="display">think</span><span class="badge off"><af-ico name="off"></af-ico>da rivedere</span></div>
+      <div class="chips">
+        <div class="chips-key"><div>atteso</div><div>rilevato</div></div>
+        <div class="chips-list">
+          <af-chip exp="θ" det="t" score="28" state="off" note="sostituito"></af-chip>
+          <af-chip exp="ɪ" det="ɪ" score="86" state="good"></af-chip>
+          <af-chip exp="ŋ" det="ŋ" score="91" state="good"></af-chip>
+          <af-chip exp="k" det="k" score="86" state="good"></af-chip>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div class="facts">
+      <span class="fact"><af-ico name="voice"></af-ico><span data-en="American or British">Americano o britannico</span></span>
+      <span class="fact"><af-ico name="system"></af-ico><span data-en="Mac app">App per Mac</span></span>
+    </div>
+    <span class="site">giorgiolovecchio.com</span>
+  </div>
+</div>
+<script src="../af.js"></script>
+</body>
+</html>

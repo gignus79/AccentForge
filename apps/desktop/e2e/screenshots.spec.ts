@@ -39,6 +39,7 @@ test.describe("screenshots", () => {
         await page.emulateMedia({ colorScheme: theme });
 
         mock.state.hasApiKey = true;
+        mock.freeConversations = true;
         mock.seedHistory();
 
         await mock.open(page);

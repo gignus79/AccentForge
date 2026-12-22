@@ -416,6 +416,8 @@ export class MockEngine {
   readonly socketMessages: string[] = [];
   /** While true every conversation socket is closed at once, as if the engine were down. */
   socketsRefused = false;
+  /** Conversations cost nothing, so no amount is shown (marketing screenshots must not date). */
+  freeConversations = false;
   /** Every request the app made, in order. */
   readonly calls: { method: string; path: string; query: string; json: unknown }[] = [];
   /** Requests no handler answered (they got a 404): a test usually wants this empty. */
@@ -834,7 +836,7 @@ export class MockEngine {
       accent: body.accent ?? s.settings.accent,
       started_at: new Date().toISOString(),
       ended_at: null,
-      cost_usd: 0.002,
+      cost_usd: this.freeConversations ? 0 : 0.002,
       summary: null,
       turns: [
         {
@@ -931,7 +933,9 @@ export class MockEngine {
     } else {
       send({ type: "analysis_ready", turn_id: turnId, analysis: partner.analysis });
     }
-    conversation.cost_usd = Number((conversation.cost_usd + 0.004).toFixed(3));
+    if (!this.freeConversations) {
+      conversation.cost_usd = Number((conversation.cost_usd + 0.004).toFixed(3));
+    }
     send({ type: "cost", session_usd: conversation.cost_usd, spend_warning: false });
 
     conversation.turns.push(

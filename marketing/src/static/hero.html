@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>AccentForge · hero 1920 × 1080</title>
+<link rel="stylesheet" href="../af.css">
+<link rel="stylesheet" href="static.css">
+<style>
+  .canvas { --w: 1920px; --h: 1080px; }
+  .copy { position: absolute; left: 100px; top: 0; bottom: 0; width: 640px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 36px; }
+  af-lockup { font-size: 56px; }
+  h1 { font-size: 86px; }
+  .lede { font-size: 29px; max-width: 600px; }
+  .facts { font-size: 21px; flex-direction: column; align-items: flex-start; }
+  /* The whole window, slightly reduced (never enlarged), running off the bottom edge. */
+  af-win { position: absolute; left: 800px; top: 104px; width: 1040px; --view-h: 960px; }
+  /* Without a screenshot: the drawn motif instead of the window. */
+  .result { position: absolute; left: 860px; top: 50%; width: 900px; font-size: 27px; transform: translateY(-50%); }
+  .result af-ring { font-size: 24px; }
+</style>
+</head>
+<body>
+<div class="canvas glow">
+  <af-win shots="drill-result-light-1280, drill-word-light-1280">
+    <template>
+      <div class="result card">
+        <div class="result-top">
+          <af-ring value="68" state="near"></af-ring>
+          <div class="result-words">
+            <af-tok state="good">I</af-tok><af-tok state="off" selected>think</af-tok><af-tok state="near">three</af-tok><af-tok state="good">of</af-tok><af-tok state="off">them</af-tok><af-tok state="good">are</af-tok><af-tok state="good">coming</af-tok>
+          </div>
+        </div>
+        <div class="result-word">
+          <div class="result-word-head"><span class="display">think</span><span class="badge off"><af-ico name="off"></af-ico>da rivedere</span></div>
+          <div class="chips">
+            <div class="chips-key"><div>atteso</div><div>rilevato</div></div>
+            <div class="chips-list">
+              <af-chip exp="θ" det="t" score="28" state="off" note="sostituito"></af-chip>
+              <af-chip exp="ɪ" det="ɪ" score="86" state="good"></af-chip>
+              <af-chip exp="ŋ" det="ŋ" score="91" state="good"></af-chip>
+              <af-chip exp="k" det="k" score="86" state="good"></af-chip>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </af-win>
+  <div class="copy">
+    <af-lockup></af-lockup>
+    <h1 class="display" data-en="English pronunciation, <span class='brand-ink'>sound by sound.</span>">La pronuncia inglese, <span class="brand-ink">suono per suono.</span></h1>
+    <p class="lede" data-en="The Mac app for Italian speakers: listen, record and see which sound to polish, word by word.">L’app per Mac per chi parla italiano: ascolti, registri e vedi quale suono rifinire, parola per parola.</p>
+    <div class="facts">
+      <span class="fact"><af-ico name="voice"></af-ico><span data-en="American or British accent">Accento americano o britannico</span></span>
+      <span class="fact"><af-ico name="conversation"></af-ico><span data-en="Guided conversations, out loud">Conversazioni guidate, a voce</span></span>
+      <span class="fact"><af-ico name="lock"></af-ico><span data-en="Your recordings stay on your Mac">Le registrazioni restano sul tuo Mac</span></span>
+    </div>
+  </div>
+</div>
+<script src="../af.js"></script>
+</body>
+</html>

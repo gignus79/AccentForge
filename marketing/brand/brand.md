@@ -1,0 +1,167 @@
+# AccentForge brand notes
+
+AccentForge is a Mac app that trains the English pronunciation of Italian speakers and shows,
+word by word, which sound to fix. These notes describe how it looks and how it speaks, so that
+anything made later matches the app.
+
+Everything here is taken from the app itself (`apps/desktop/src/index.css`,
+`apps/desktop/src/components/BrandMark.tsx`). If the app changes, change `marketing/src/af.css`
+and `marketing/lib/brand.mjs` to match, then run `node marketing/build.mjs`.
+
+## Logo
+
+The mark is a rounded square with five waveform bars and an acute accent over the tallest one:
+a voice, and the accent on it. The lockup is the mark followed by the name, set in the app's
+rounded display face.
+
+| File | Use it for |
+| --- | --- |
+| `logo-mark.svg` | The mark on light backgrounds |
+| `logo-mark-on-dark.svg` | The mark on dark backgrounds (slightly lighter violet) |
+| `logo-mark-mono.svg` | One colour, dark ink: print, stamps, engraving. Bars are cut out |
+| `logo-mark-mono-white.svg` | One colour, white: on photos or on the brand violet |
+| `logo-lockup.svg` | Mark and name on light backgrounds |
+| `logo-lockup-on-dark.svg` | Mark and name on dark backgrounds |
+| `logo-lockup-mono.svg` | Mark and name in one colour, dark ink |
+| `logo-lockup-mono-white.svg` | Mark and name in one colour, white |
+| `app-icon.svg`, `app-icon-1024.png`, `app-icon-512.png`, `app-icon-256.png` | The app icon: the mark on the macOS icon grid (an 824 px body in a 1024 px canvas, transparent margin, soft shadow) |
+
+The name in the SVG files is drawn as outlines, so the logos look the same on any computer and
+need no font.
+
+Rules:
+
+- Keep clear space around the logo of at least a quarter of the mark's side.
+- Smallest sizes: the mark 16 px, the lockup 20 px high. Below that, use the mark alone.
+- The name is always written `AccentForge`: one word, capital A and F.
+- Do not recolour, stretch, rotate, outline or add effects. Do not rebuild the lockup with
+  another typeface.
+- On a background that is neither light nor dark enough, use a one-colour version.
+- The app icon's transparent margin is part of the icon: do not crop it.
+
+## Colour
+
+Violet is the brand; green, amber and red belong to the three outcomes of a score and are not
+used for decoration.
+
+### Light theme
+
+| Role | Hex | Notes |
+| --- | --- | --- |
+| Canvas (page background) | `#f4f3fb` | |
+| Surface (cards) | `#ffffff` | |
+| Sunken (insets, hints) | `#ecebf7` | |
+| Line | `#d9d6ec` | Borders, dividers: decoration only |
+| Line, strong | `#8782b3` | Borders that must be seen: 3.6:1 on surface |
+| Ink | `#1b1933` | Text: 15.5:1 on canvas, 17.0:1 on surface |
+| Ink, secondary | `#4f4c75` | 7.3:1 on canvas |
+| Ink, tertiary | `#66638c` | Small labels: 5.1:1 on canvas, 4.8:1 on sunken |
+| Brand | `#5746d9` | Buttons, the mark: white on it is 6.4:1 |
+| Brand ink | `#4636c0` | Violet text: 7.5:1 on canvas, 6.9:1 on brand soft |
+| Brand soft | `#ebe8fd` | Violet tint for chips and selected items |
+| Good | `#12805c` / soft `#ddf5ea` / ink `#0b5c41` | Ink on soft 7.0:1 |
+| Near | `#b86e00` / soft `#fdefd3` / ink `#7a4700` | Ink on soft 6.8:1 |
+| Off | `#c52f47` / soft `#fde3e7` / ink `#96152b` | Ink on soft 7.1:1 |
+
+### Dark theme
+
+| Role | Hex | Notes |
+| --- | --- | --- |
+| Canvas | `#0f0e1c` | |
+| Surface | `#191830` | |
+| Sunken | `#232141` | |
+| Line | `#33315a` | |
+| Line, strong | `#6f6ba8` | 3.6:1 on surface |
+| Ink | `#efeefa` | 16.6:1 on canvas |
+| Ink, secondary | `#bdbadb` | 10.2:1 on canvas |
+| Ink, tertiary | `#9c99c2` | 7.1:1 on canvas |
+| Brand | `#6a5ae6` | Fills only: white on it is 5.0:1; as text on canvas it is 3.8:1, too low |
+| Brand ink | `#b6adff` | Violet text: 9.5:1 on canvas |
+| Brand soft | `#2a2758` | |
+| Good | `#34c796` / soft `#0f3328` / ink `#8eecc9` | Ink on soft 9.8:1 |
+| Near | `#f0b544` / soft `#382a0b` / ink `#f7d48b` | Ink on soft 9.8:1 |
+| Off | `#ff7d90` / soft `#40141d` / ink `#ffb4bf` | Ink on soft 9.4:1 |
+
+Contrast figures are WCAG 2 ratios computed from the hex values above.
+
+Notes:
+
+- For text use the *ink* of a colour, not the colour itself: in the light theme amber
+  `#b86e00` on white is 4.0:1, enough for icons and large text only.
+- An outcome is never shown by colour alone. Each one has its own icon, its own label and, on
+  words, its own underline: none for *bene*, dashed for *quasi*, wavy for *da rivedere*.
+- Backgrounds are plain. The only decoration is a soft violet glow in two corners.
+
+## Typography
+
+- **Display** (headlines, the name, scored words, numbers): the system rounded face, San
+  Francisco Rounded, through `ui-rounded`. Weight 700 for headlines with letter spacing
+  −0.022em and line height about 1.06; weight 600 for scored words.
+- **Text**: the system sans, San Francisco, weights 400 to 600, line height about 1.4.
+- **Phonetic symbols**: Charis SIL when installed, otherwise Lucida Grande. Never the display
+  face: several symbols are missing from it.
+- Sentence case everywhere. Capitals only for short labels, with letter spacing.
+
+The fonts are the ones of macOS and are not in this folder: the build reads them from the Mac
+it runs on. Outside Apple platforms, pick another rounded sans for display text and a neutral
+sans for text, and keep the logo files as they are.
+
+## Shape
+
+- Corner radii: 12 px for controls, 20 px for cards, 28 px for the main panel.
+- Cards: white surface, a 1 px line, one soft shadow tinted violet.
+- Icons: 24 px grid, drawn with a round 1.9 px stroke, no fill.
+
+## Tone of voice
+
+AccentForge speaks like a patient coach sitting next to you.
+
+- **Concrete.** Say what happened and what to do: "il TH è uscito come una T", not "pronuncia
+  da migliorare".
+- **Calm.** No exclamation marks, no superlatives, no promises about results.
+- **Honest.** Say what the app does not do and where the scorer has limits.
+- **Italian first.** The app speaks Italian, informally (*tu*). English material describes the
+  app; pictures of the interface stay in Italian.
+- **Who judges.** The local scorer judges pronunciation; Claude explains. Never write that
+  Claude listens, hears or grades.
+- **Evergreen.** No dates, version numbers, prices, counts of users or sounds, "new", "beta",
+  "coming soon". Write "Claude", never a model name.
+
+Words to keep the same everywhere:
+
+| Italian | English |
+| --- | --- |
+| allenamento | practice |
+| conversazione | conversation |
+| progressi | progress |
+| guida ai suoni | sound guide |
+| motore locale | local scorer |
+| voce modello | model voice |
+| esito: bene, quasi, da rivedere | outcome: good, almost, to review |
+| suono atteso, suono rilevato | expected sound, detected sound |
+
+## Taglines
+
+Italian:
+
+- La pronuncia inglese, suono per suono.
+- Ti dice quale suono. Non solo «bravo».
+- Ogni parola ha il suo esito. Ogni suono, il suo punteggio.
+- Fatti capire meglio, una parola alla volta.
+- La tua voce non lascia il Mac.
+
+English:
+
+- English pronunciation, sound by sound.
+- It tells you which sound. Not just “good job”.
+- Every word gets an outcome. Every sound, a score.
+- Be understood better, one word at a time.
+- Your voice never leaves your Mac.
+
+The first line of each list is the main one: it is used on the cover of every asset in this
+folder.
+
+---
+
+AccentForge is an independent project by Giorgio Lovecchio (giorgiolovecchio.com). The name, the
+logo and these files are not free to reuse: all rights reserved.

@@ -11,7 +11,8 @@ resta fuori. Tutti i numeri si rigenerano con i comandi in fondo.
 | Logica dell'interfaccia (`pnpm test`) | funzioni pure: testi, grafici, percorsi, tema, stato della conversazione, livello audio | 90 | tutti verdi |
 | Interfaccia nel browser, motore simulato (`make e2e`) | ogni schermata e ogni stato, in Chromium e in WebKit | 189 per browser, 378 in tutto | tutti verdi |
 | Catena reale (`make e2e-real`) | interfaccia vera + motore vero + modelli veri, una voce sintetica al posto del microfono | 5 | tutti verdi |
-| Shell Rust (`cargo test`) | avvio e arresto del motore | 3 | tutti verdi |
+| Shell Rust (`cargo test`) | scelta del motore da avviare, comando `uv`, primo avvio, messaggi di errore | 13 | tutti verdi |
+| App impacchettata (`make build`) | avvio reale di `AccentForge.app`, una volta, a mano | — | riuscito |
 
 WebKit conta più di Chromium: la finestra dell'app è una WKWebView.
 
@@ -70,6 +71,22 @@ microfono le registrazioni sintetiche dei golden test (voce Kokoro). Nessuna ret
 | Progressi e cronologia | i tre tentativi in elenco, la TH come suono più debole con la confusione rilevata, registrazione riascoltabile |
 | Conversazione senza chiave API | rifiutata con un messaggio chiaro, il resto dell'app resta utilizzabile |
 
+## App impacchettata
+
+`make build` produce `AccentForge.app` (non firmata) con i sorgenti del motore al suo interno.
+Verifica fatta a mano, una volta, su questo Mac:
+
+| Prova | Risultato osservato |
+|---|---|
+| Primo avvio | `uv` crea l'ambiente del motore in `~/Library/Application Support/app.accentforge.desktop/engine` (1,4 GB); con la cache di `uv` già piena ci mette circa 45 secondi, su un Mac nuovo deve scaricare tutto |
+| Finestra | la schermata di allenamento compare nella finestra vera, con i modelli caricati e le frasi del motore |
+| Chiusura | chiusa l'app, il processo del motore termina da solo |
+| App spostata in un'altra cartella | riparte: `uv` ricollega l'ambiente in pochi millisecondi |
+| Pacchetto | nessun file scritto dentro l'app; nessun percorso della macchina di build nel binario |
+
+Non verificato nell'app impacchettata: la richiesta del permesso per il microfono, il salvataggio
+della chiave nel Portachiavi, il primo avvio su un Mac senza cache e senza Python.
+
 ## Difetti trovati da questi test e corretti
 
 - La riga di stato della conversazione metteva un `<div>` dentro un `<p>` (HTML non valido).
@@ -92,8 +109,9 @@ microfono le registrazioni sintetiche dei golden test (voce Kokoro). Nessuna ret
   conversazione, riepilogo): durante lo sviluppo non era disponibile una chiave API. Il codice che
   chiama Claude è coperto dai test del motore con un trasporto HTTP finto.
 - **La finestra Tauri non è pilotata dai test**: WebKit di Playwright è lo stesso motore di
-  rendering della WKWebView ma non la stessa applicazione (permesso del microfono, Portachiavi,
-  avvio del motore dalla shell restano verifiche manuali).
+  rendering della WKWebView ma non la stessa applicazione. L'avvio dell'app vera è stato provato a
+  mano una volta (sezione "App impacchettata"); permesso del microfono e Portachiavi restano da
+  provare.
 - **Microfono vero non automatizzato**: nella catena reale la voce è sintetica e pulita; con voci
   reali valgono i limiti dello scorer descritti in `phase0_decision.md`.
 
@@ -105,4 +123,5 @@ make test          # motore, logica dell'interfaccia, shell Rust
 make e2e           # interfaccia nel browser, Chromium e WebKit (prima volta: pnpm exec playwright install)
 make e2e-real      # catena reale; servono i modelli nella cache di Hugging Face
 make screenshots   # schermate di riferimento in marketing/screenshots
+make build         # AccentForge.app non firmata
 ```

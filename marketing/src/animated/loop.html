@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>AccentForge · loop 1080 × 1080</title>
+<link rel="stylesheet" href="../af.css">
+<link rel="stylesheet" href="../static/static.css">
+<style>
+  /*
+   * A sentence is scored, one sound turns out wrong (expected θ, detected t), the second attempt
+   * fixes it. 8 seconds, and the last frame meets the first: it loops without a jump.
+   * Open this file in a browser to watch it; the build renders it frame by frame.
+   */
+  .canvas { --w: 1080px; --h: 1080px; display: flex; flex-direction: column; padding: 72px 80px 60px; }
+  .top { flex: none; display: flex; align-items: center; justify-content: space-between; }
+  af-lockup { font-size: 48px; }
+
+  .mic { position: relative; width: 64px; height: 64px; }
+  .mic-dot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--af-brand); color: var(--af-on-brand); font-size: 30px; box-shadow: 0 14px 28px -12px var(--af-shadow-tint); }
+  .mic-halo { position: absolute; inset: 0; border-radius: 50%; background: var(--af-brand); opacity: 0; }
+
+  .captions { flex: none; position: relative; height: 84px; margin-top: 52px; }
+  .captions h1 { position: absolute; inset: 0 0 auto 0; font-size: 64px; opacity: 0; white-space: nowrap; }
+
+  /* The card keeps one size for the whole loop; its two blocks move inside it. */
+  .result { flex: 1; min-height: 0; justify-content: center; margin-top: 24px; font-size: 25px; gap: 1.4em; padding: 1.5em 1.7em; }
+  .result af-ring { font-size: 24px; }
+  .result-words { font-size: 1.4em; }
+  .result-word { flex-direction: row; align-items: center; justify-content: space-between; gap: 1.2em; }
+  .result-word .left { display: flex; flex-direction: column; gap: 0.8em; }
+  .result-word .chips { font-size: 0.92em; }
+  .result-word .chips-list { flex-wrap: nowrap; }
+  .badges { position: relative; display: inline-flex; }
+  .badges .badge + .badge { position: absolute; left: 0; top: 0; opacity: 0; }
+  .hint { flex-direction: column; gap: 0.25em; max-width: 12.5em; font-size: 0.86em; }
+
+  .foot { flex: none; padding-top: 30px; font-size: 27px; color: var(--af-ink-3); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="canvas glow">
+  <div class="top">
+    <af-lockup></af-lockup>
+    <div class="mic"><div class="mic-halo"></div><div class="mic-dot"><af-ico name="mic"></af-ico></div></div>
+  </div>
+
+  <div class="captions">
+    <h1 class="display" id="cap1">Leggi la frase <span class="brand-ink">ad alta voce.</span></h1>
+    <h1 class="display" id="cap2">Vedi <span class="brand-ink">quale suono</span> sistemare.</h1>
+    <h1 class="display" id="cap3">Riprovi. <span class="brand-ink">Ora è a posto.</span></h1>
+  </div>
+
+  <div class="result card">
+    <div class="result-top">
+      <af-ring id="ring" value="0" states="near,good"></af-ring>
+      <div class="result-words" id="words">
+        <af-tok states="plain,good">I</af-tok><af-tok id="think" states="plain,off,good">think</af-tok><af-tok states="plain,near,good">three</af-tok><af-tok states="plain,good">of</af-tok><af-tok states="plain,off,good">them</af-tok><af-tok states="plain,good">are</af-tok><af-tok states="plain,good">coming</af-tok><af-tok states="plain,good">on</af-tok><af-tok states="plain,near,good">Thursday</af-tok>
+      </div>
+    </div>
+    <div class="result-word" id="detail">
+      <div class="left">
+        <div class="result-word-head">
+          <span class="display">think</span>
+          <span class="badges"><span class="badge off" id="badge-off"><af-ico name="off"></af-ico>da rivedere</span><span class="badge good" id="badge-good"><af-ico name="good"></af-ico>bene</span></span>
+        </div>
+        <div class="chips">
+          <div class="chips-key"><div>atteso</div><div>rilevato</div></div>
+          <div class="chips-list">
+            <af-chip id="th" exp="θ" det="t" score="28" state="off" note="sostituito" to-det="θ" to-score="90" to-state="good"></af-chip>
+            <af-chip exp="ɪ" det="ɪ" score="86" state="good"></af-chip>
+            <af-chip exp="ŋ" det="ŋ" score="91" state="good"></af-chip>
+            <af-chip exp="k" det="k" score="86" state="good"></af-chip>
+          </div>
+        </div>
+      </div>
+      <div class="hint"><b>TH di think</b><span>Punta della lingua tra i denti, poi soffia senza voce.</span></div>
+    </div>
+  </div>
+
+  <p class="foot">La pronuncia inglese, suono per suono.</p>
+</div>
+
+<script src="../af.js"></script>
+<script>
+  AF.ready.then(() => {
+    const D = 8000;
+    const tl = new AF.Timeline(D);
+    const $ = (s) => document.querySelector(s);
+    const ring = $("#ring");
+    const toks = [...document.querySelectorAll("#words af-tok")];
+
+    const FIRST = 700; // first attempt is scored
+    const DETAIL = 2700; // the sounds of "think"
+    const SECOND = 5000; // second attempt is scored
+    const RESET = 7250; // back to the start, so the loop closes
+    const END = 7850;
+
+    // Captions, one at a time.
+    tl.key("#cap1", "opacity", [[0, 1], [DETAIL - 250, 1], [DETAIL, 0, "in"], [END - 200, 0], [END, 1, "out"]]);
+    tl.key("#cap2", "opacity", [[DETAIL, 0], [DETAIL + 350, 1, "out"], [SECOND - 350, 1], [SECOND - 100, 0, "in"]]);
+    tl.key("#cap2", "y", [[DETAIL, 14], [DETAIL + 350, 0, "out"]]);
+    tl.key("#cap3", "opacity", [[SECOND - 100, 0], [SECOND + 250, 1, "out"], [RESET, 1], [RESET + 300, 0, "in"]]);
+    tl.key("#cap3", "y", [[SECOND - 100, 14], [SECOND + 250, 0, "out"]]);
+
+    // The microphone "listens" before each attempt.
+    for (const at of [80, SECOND - 620]) {
+      tl.key(".mic-halo", "scale", [[at, 1], [at + 560, 1.75, "out"]]);
+    }
+    tl.key(".mic-halo", "opacity", [
+      [80, 0.32], [640, 0, "out"],
+      [SECOND - 621, 0], [SECOND - 620, 0.32, "linear"], [SECOND - 60, 0, "out"],
+    ]);
+    tl.key(".mic-dot", "scale", [
+      [80, 1], [220, 1.08, "out"], [640, 1, "inOut"],
+      [SECOND - 620, 1], [SECOND - 480, 1.08, "out"], [SECOND - 60, 1, "inOut"],
+    ]);
+
+    // Words: plain → first result → (for the ones that were wrong) good.
+    toks.forEach((tok, i) => {
+      const faces = [...tok.querySelectorAll(".tok-face")];
+      const a = FIRST + i * 110;
+      const b = SECOND + i * 80;
+      const fixed = faces.length === 3;
+      tl.key(faces[1], "opacity", [[a, 0], [a + 240, 1, "out"], [RESET, 1], [RESET + 400, 0, "inOut"]]);
+      if (fixed) tl.key(faces[2], "opacity", [[b, 0], [b + 260, 1, "out"], [RESET, 1], [RESET + 400, 0, "inOut"]]);
+      const pops = [[a, 1], [a + 130, 1.07, "out"], [a + 320, 1, "inOut"]];
+      if (fixed) pops.push([b, 1], [b + 140, 1.08, "out"], [b + 340, 1, "inOut"]);
+      tl.key(tok, "scale", pops);
+    });
+    tl.fn([[DETAIL - 1, 0], [DETAIL, 1, "linear"], [SECOND - 200, 1], [SECOND - 199, 0, "linear"]], (v) => {
+      $("#think").classList.toggle("tok-selected", v > 0.5);
+    });
+
+    // Until a word is opened the score and the words sit in the middle of the card.
+    const drop = ($("#detail").offsetHeight + Number.parseFloat(getComputedStyle($(".result")).rowGap)) / 2;
+    tl.key(".result-top", "y", [[0, drop], [DETAIL - 150, drop], [DETAIL + 400, 0, "inOut"], [RESET + 150, 0], [RESET + 600, drop, "inOut"]]);
+
+    // Ring: 0 → 68 (almost) → 94 (good).
+    tl.fn(
+      [[FIRST, 0], [FIRST + 1300, 68, "out"], [SECOND, 68], [SECOND + 1200, 94, "out"], [RESET, 94], [RESET + 500, 0, "inOut"]],
+      (v) => ring.set(v),
+    );
+    tl.key("#ring .ring-num", "opacity", [[FIRST - 100, 0], [FIRST + 200, 1, "out"], [RESET, 1], [RESET + 180, 0, "in"]]);
+    tl.key('#ring .ring-state [data-state="near"]', "opacity", [[FIRST + 500, 0], [FIRST + 900, 1, "out"], [SECOND + 300, 1], [SECOND + 600, 0]]);
+    tl.key('#ring .ring-state [data-state="good"]', "opacity", [[SECOND + 400, 0], [SECOND + 750, 1, "out"], [RESET, 1], [RESET + 300, 0, "in"]]);
+    tl.key('#ring .ring-arc[data-state="good"]', "opacity", [[SECOND + 200, 0], [SECOND + 700, 1], [RESET + 499, 1], [RESET + 500, 0, "linear"]]);
+
+    // The sounds of "think": θ was said as t, then it is right.
+    tl.key("#detail", "opacity", [[DETAIL, 0], [DETAIL + 400, 1, "out"], [RESET, 1], [RESET + 350, 0, "in"]]);
+    tl.key("#detail", "y", [[DETAIL, 22], [DETAIL + 400, 0, "out"]]);
+    tl.key("#th", "scale", [[DETAIL + 500, 1], [DETAIL + 700, 1.12, "out"], [DETAIL + 1000, 1, "inOut"], [SECOND + 80, 1], [SECOND + 260, 1.12, "out"], [SECOND + 560, 1, "inOut"]]);
+    tl.key("#th .chip-face:not(.chip-layer)", "opacity", [[SECOND + 80, 1], [SECOND + 340, 0]]);
+    tl.key("#th .chip-layer", "opacity", [[SECOND + 80, 0], [SECOND + 340, 1]]);
+    tl.key("#badge-off", "opacity", [[SECOND + 200, 1], [SECOND + 480, 0]]);
+    tl.key("#badge-good", "opacity", [[SECOND + 200, 0], [SECOND + 480, 1]]);
+    tl.key(".hint", "opacity", [[DETAIL + 500, 0], [DETAIL + 900, 1, "out"]]);
+
+    tl.start();
+  });
+</script>
+</body>
+</html>
