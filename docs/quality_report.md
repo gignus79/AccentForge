@@ -12,7 +12,7 @@ resta fuori. Tutti i numeri si rigenerano con i comandi in fondo.
 | Interfaccia nel browser, motore simulato (`make e2e`) | ogni schermata e ogni stato, in Chromium e in WebKit | 189 per browser, 378 in tutto | tutti verdi |
 | Catena reale (`make e2e-real`) | interfaccia vera + motore vero + modelli veri, una voce sintetica al posto del microfono | 5 | tutti verdi |
 | Shell Rust (`cargo test`) | scelta del motore da avviare, comando `uv`, primo avvio, messaggi di errore | 13 | tutti verdi |
-| App impacchettata (`make build`) | avvio reale di `AccentForge.app`, una volta, a mano | — | riuscito |
+| App impacchettata (`make build`, `make install`) | avvio reale di `AccentForge.app` come dal Finder, anche da `/Applications`; motore del pacchetto con l'ambiente del Finder | 15 controlli a mano | riusciti |
 
 WebKit conta più di Chromium: la finestra dell'app è una WKWebView.
 
@@ -73,19 +73,31 @@ microfono le registrazioni sintetiche dei golden test (voce Kokoro). Nessuna ret
 
 ## App impacchettata
 
-`make build` produce `AccentForge.app` (non firmata) con i sorgenti del motore al suo interno.
-Verifica fatta a mano, una volta, su questo Mac:
+`make build` produce `AccentForge.app` (non firmata) con i sorgenti del motore al suo interno;
+`make install` la copia in `/Applications`. Verifiche fatte a mano su questo Mac, sempre con una
+cartella dati di prova (`ACCENTFORGE_DATA_DIR`), mai con quella vera:
 
 | Prova | Risultato osservato |
 |---|---|
 | Primo avvio | `uv` crea l'ambiente del motore in `~/Library/Application Support/app.accentforge.desktop/engine` (1,4 GB); con la cache di `uv` già piena ci mette circa 45 secondi, su un Mac nuovo deve scaricare tutto |
+| Avvio come dal Finder (`open`, senza il `PATH` del terminale) | la finestra trova `uv` nei percorsi di installazione abituali, il motore parte e risponde in meno di 10 secondi, i tre modelli sono pronti dopo circa 15 |
 | Finestra | la schermata di allenamento compare nella finestra vera, con i modelli caricati e le frasi del motore |
+| Avvio da `/Applications` | stesso pacchetto, stesso esito: motore avviato, modelli pronti, interfaccia collegata al motore |
+| Motore del pacchetto con l'ambiente del Finder, 15 controlli | richiesta senza token rifiutata; modelli caricati e niente da scaricare; frasi, guida ai suoni, impostazioni; voce modello americana e britannica; un tentativo valutato (83,6 su 100 sulla lettura sintetica); ritmo dalla trascrizione locale; storico; senza chiave, consigli e conversazione rispondono "chiave mancante" con un messaggio chiaro |
+| Database di una versione precedente | una copia del database alla revisione 0002 viene portata alla 0003 all'avvio, senza errori |
+| Portachiavi | con l'ambiente del Finder il motore salva, rilegge ed elimina un valore di prova in una voce separata del Portachiavi di macOS |
 | Chiusura | chiusa l'app, il processo del motore termina da solo |
 | App spostata in un'altra cartella | riparte: `uv` ricollega l'ambiente in pochi millisecondi |
 | Pacchetto | nessun file scritto dentro l'app; nessun percorso della macchina di build nel binario |
 
-Non verificato nell'app impacchettata: la richiesta del permesso per il microfono, il salvataggio
-della chiave nel Portachiavi, il primo avvio su un Mac senza cache e senza Python.
+Non verificato nell'app impacchettata: la richiesta del permesso per il microfono (va accettata da
+chi usa il Mac), una registrazione dal microfono vero, la chiave inserita dalla schermata
+Impostazioni, il primo avvio su un Mac senza cache e senza Python. `espeak-ng` e `uv` sono stati
+trovati perché installati con Homebrew in `/opt/homebrew`.
+
+L'app non ha account, registrazione o accesso: non c'è una fase di login da verificare. La fase
+d'ingresso è il primo avvio (installazione dell'ambiente, caricamento o scaricamento dei modelli) e,
+per chi usa Claude, l'inserimento della chiave nelle Impostazioni.
 
 ## Difetti trovati da questi test e corretti
 
@@ -110,8 +122,8 @@ della chiave nel Portachiavi, il primo avvio su un Mac senza cache e senza Pytho
   chiama Claude è coperto dai test del motore con un trasporto HTTP finto.
 - **La finestra Tauri non è pilotata dai test**: WebKit di Playwright è lo stesso motore di
   rendering della WKWebView ma non la stessa applicazione. L'avvio dell'app vera è stato provato a
-  mano una volta (sezione "App impacchettata"); permesso del microfono e Portachiavi restano da
-  provare.
+  mano (sezione "App impacchettata"); il permesso del microfono e l'inserimento della chiave dalla
+  finestra vera restano da provare.
 - **Microfono vero non automatizzato**: nella catena reale la voce è sintetica e pulita; con voci
   reali valgono i limiti dello scorer descritti in `phase0_decision.md`.
 

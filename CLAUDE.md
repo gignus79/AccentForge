@@ -61,7 +61,9 @@ The spec is `20261127_AccentForge_PRD.md`: read §0 (binding decisions) and the 
   Tests and manual runs use a scratch `ACCENTFORGE_DATA_DIR`, never the real data folder.
 - Verify current docs before using `anthropic`, `mlx-whisper`, `kokoro`, `torchaudio` APIs (they change).
 - Code identifiers/comments in English; UI and user-facing explanations in Italian.
-- UI: design tokens `--af-*` in `apps/desktop/src/index.css`, constants in `src/config.ts`. Score state is never
+- UI: design tokens `--af-*` in `apps/desktop/src/index.css`, constants in `src/config.ts`. The brand is a green
+  gradient: brand fills use the `bg-brand-gradient` utility (`--af-brand-from` → `--af-brand-to`), flat `--af-brand`
+  only where a gradient cannot be drawn; `marketing/src/af.css` and `marketing/lib/brand.mjs` mirror the tokens. Score state is never
   colour alone (icon + label). Every raw `<button>`/`<a>`/`<summary>` sets `tabIndex={TAB_STOP}` (`src/lib/a11y.ts`):
   WebKit, which is what the Tauri window runs, skips them in the Tab order otherwise. Dialogs are native `<dialog>`.
 
