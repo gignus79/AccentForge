@@ -18,9 +18,18 @@ class UserSentence(BaseModel):
     text: str
 
 
+class GeneratedSentenceOut(BaseModel):
+    id: int
+    text: str
+    target_phonemes: list[str]
+    level: str | None
+    accent: str | None
+
+
 class SentencesResponse(BaseModel):
     groups: list[SentenceGroup]
     user_sentences: list[UserSentence]
+    generated_sentences: list[GeneratedSentenceOut]  # written by Claude for target sounds
 
 
 class UserTextIn(BaseModel):
@@ -40,9 +49,32 @@ def sentences_router(ctx: EngineContext) -> APIRouter:
             ).all()
         return [UserSentence(id=row.id, text=row.text) for row in rows if row.id is not None]
 
+    def generated_sentences() -> list[GeneratedSentenceOut]:
+        with ctx.db.session() as s:
+            rows = s.exec(
+                select(DrillSentence)
+                .where(DrillSentence.source == "claude")
+                .order_by(col(DrillSentence.id).desc())
+            ).all()
+        return [
+            GeneratedSentenceOut(
+                id=row.id,
+                text=row.text,
+                target_phonemes=json.loads(row.target_phonemes_json),
+                level=row.level,
+                accent=row.accent,
+            )
+            for row in rows
+            if row.id is not None
+        ]
+
     @r.get("/drill/sentences", response_model=SentencesResponse)
     def list_sentences() -> SentencesResponse:  # pyright: ignore[reportUnusedFunction]
-        return SentencesResponse(groups=default_curated(), user_sentences=user_sentences())
+        return SentencesResponse(
+            groups=default_curated(),
+            user_sentences=user_sentences(),
+            generated_sentences=generated_sentences(),
+        )
 
     @r.post("/drill/sentences", response_model=list[UserSentence])
     def add_user_text(body: UserTextIn) -> list[UserSentence]:  # pyright: ignore[reportUnusedFunction]
@@ -70,8 +102,8 @@ def sentences_router(ctx: EngineContext) -> APIRouter:
     def delete_user_sentence(sentence_id: int) -> Response:  # pyright: ignore[reportUnusedFunction]
         with ctx.db.session() as s:
             row = s.get(DrillSentence, sentence_id)
-            if row is None or row.source != "user":
-                raise HTTPException(404, f"user sentence {sentence_id} not found")
+            if row is None or row.source not in ("user", "claude"):
+                raise HTTPException(404, f"sentence {sentence_id} not found")
             s.delete(row)
             s.commit()
         return Response(status_code=204)

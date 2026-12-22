@@ -31,6 +31,10 @@ class PracticeSession(SQLModel, table=True):
     custom_prompt: str | None = None
     started_at: datetime = Field(default_factory=utcnow)
     ended_at: datetime | None = None
+    title: str | None = None  # shown in the history list (scenario title or the user's own)
+    history_summary: str | None = None  # fast_model summary of the turns before the next field
+    history_summary_upto: int | None = None  # turns with idx < this are covered by the summary
+    summary_json: str | None = None  # end-of-session SessionSummary
 
 
 class Attempt(SQLModel, table=True):
@@ -48,6 +52,7 @@ class Attempt(SQLModel, table=True):
     pause_ms_total: int | None = None
     filler_count: int | None = None
     scorer_version: str
+    fluency_json: str | None = None  # full FluencyMetrics (the columns above are the indexed part)
 
 
 class WordScoreRow(SQLModel, table=True):
@@ -130,4 +135,15 @@ class AttemptFeedback(SQLModel, table=True):
     attempt_id: int = Field(foreign_key="attempts.id", primary_key=True)
     model: str
     feedback_json: str
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class TurnAnalysisRow(SQLModel, table=True):
+    """Claude's correction drawer for a conversation turn of the user."""
+
+    __tablename__ = "turn_analyses"  # pyright: ignore[reportAssignmentType]
+
+    turn_id: int = Field(foreign_key="conversation_turns.id", primary_key=True)
+    model: str
+    analysis_json: str
     created_at: datetime = Field(default_factory=utcnow)

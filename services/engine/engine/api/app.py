@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import secrets
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -14,12 +16,20 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from engine.api.context import EngineContext
+from engine.api.routes_analytics import analytics_router
+from engine.api.routes_conversation import conversation_router
 from engine.api.routes_drill import drill_router
+from engine.api.routes_history import history_router
+from engine.api.routes_models import models_router
 from engine.api.routes_sentences import sentences_router
 from engine.api.routes_settings import settings_router
 from engine.api.routes_tts import tts_router
 from engine.core.models import ComponentStatus
+from engine.core.retention import purge_recordings
+from engine.db.settings_repo import load_settings
 from engine.phonetics.version import scorer_version
+
+log = logging.getLogger(__name__)
 
 
 class HealthResponse(BaseModel):
@@ -36,11 +46,20 @@ class ErrorResponse(BaseModel):
 def create_app(ctx: EngineContext) -> FastAPI:
     app_cfg, token, models = ctx.app_cfg, ctx.token, ctx.models
 
+    def apply_retention() -> None:
+        try:
+            days = load_settings(ctx.db, app_cfg.user_defaults).recording_retention_days
+            purge_recordings(ctx.db, app_cfg.data_path(app_cfg.storage.recordings_dir), days)
+        except Exception:  # housekeeping must never stop the engine from starting
+            log.exception("retention cleanup failed")
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         if app_cfg.models.prewarm:
             models.prewarm(app_cfg.models.prewarm_order)
+        cleanup = asyncio.create_task(asyncio.to_thread(apply_retention))
         yield
+        await cleanup
         ctx.jobs.shutdown()
         ctx.db.dispose()
 
@@ -80,4 +99,8 @@ def create_app(ctx: EngineContext) -> FastAPI:
     app.include_router(tts_router(ctx))
     app.include_router(drill_router(ctx))
     app.include_router(sentences_router(ctx))
+    app.include_router(history_router(ctx))
+    app.include_router(models_router(ctx))
+    app.include_router(analytics_router(ctx))
+    app.include_router(conversation_router(ctx))
     return app

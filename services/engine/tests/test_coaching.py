@@ -131,6 +131,9 @@ class FakeLlm:
             latency_ms=1234,
         )
 
+    def stream_text(self, **_kwargs: Any) -> LlmResult[str]:
+        raise AssertionError("the drill never streams text")
+
     def check_key(self) -> None:
         if self.key_error is not None:
             raise self.key_error

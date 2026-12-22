@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 import torch
 
-from engine.core.audio import Wave, preprocess
+from engine.core.audio import Wave, preprocess_with_offset
 from engine.core.config import Accent, ScoreConfig, ScoringConfig
 from engine.phonetics import levenshtein
 from engine.phonetics.acoustic import AcousticModel
@@ -125,21 +125,24 @@ class Scorer:
                     return True
         return False
 
-    def _ms(self, frame: int) -> int:
-        return round(frame * self.acoustic.frame_seconds * 1000)
+    def _ms(self, frame: int, offset_ms: int = 0) -> int:
+        return offset_ms + round(frame * self.acoustic.frame_seconds * 1000)
 
     # ---- main entry ----------------------------------------------------------------------
     def score(self, wav: Wave, text: str, accent: Accent) -> SentenceScore:
         t0 = time.perf_counter()
         sr = self.cfg.acoustic.sample_rate
-        audio = preprocess(wav, sr, self.cfg.audio)
+        # Timestamps are reported on the timeline of ``wav`` as given (not of the trimmed audio),
+        # so the caller can cut single words out of its own copy of the recording.
+        audio, lead = preprocess_with_offset(wav, sr, self.cfg.audio)
+        offset_ms = round(lead / sr * 1000)
         t1 = time.perf_counter()
         words = self.g2p.phonemize(text, accent)
         flat = self._flatten(words, accent)
         t2 = time.perf_counter()
         em = self.acoustic.emissions(audio)
         t3 = time.perf_counter()
-        word_scores, free = self._score_emissions(em, words, flat, accent)
+        word_scores, free = self._score_emissions(em, words, flat, accent, offset_ms)
         t4 = time.perf_counter()
 
         overall = sum(w.score for w in word_scores) / len(word_scores) if word_scores else 0.0
@@ -162,7 +165,12 @@ class Scorer:
         )
 
     def _score_emissions(
-        self, em: torch.Tensor, words: list[WordPhones], flat: _Flat, accent: Accent
+        self,
+        em: torch.Tensor,
+        words: list[WordPhones],
+        flat: _Flat,
+        accent: Accent,
+        offset_ms: int = 0,
     ) -> tuple[list[WordScore], list[str]]:
         t2i = self.acoustic.vocab.token_to_id
         exp = flat.ids
@@ -237,8 +245,8 @@ class Scorer:
                 score=round(score, 1),
                 llr=round(llr, 3),
                 error_type=err,
-                start_ms=self._ms(span.start) if span else None,
-                end_ms=self._ms(span.end) if span else None,
+                start_ms=self._ms(span.start, offset_ms) if span else None,
+                end_ms=self._ms(span.end, offset_ms) if span else None,
             )
             phonemes_by_word[flat.word_of[k]].append(ps)
             if k in flat.shared_with:
@@ -259,8 +267,8 @@ class Scorer:
                     score=0.0,
                     llr=round(-gain, 3),
                     error_type="insertion",
-                    start_ms=self._ms(at) if at is not None else None,
-                    end_ms=self._ms(at) if at is not None else None,
+                    start_ms=self._ms(at, offset_ms) if at is not None else None,
+                    end_ms=self._ms(at, offset_ms) if at is not None else None,
                 )
             )
 

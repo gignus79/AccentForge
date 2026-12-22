@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -16,10 +17,13 @@ from engine.core.config import Accent, ScoringConfig
 from engine.db.attempts_repo import StoredAttempt
 from engine.llm.client import FailureReason
 from engine.llm.schemas import DrillFeedback, PhonemeIssue
+from engine.phonetics.results import WordScore
 
 NO_PHONEME = "∅"  # shown for the missing side of an insertion or a deletion
 
 _ACCENT_NAMES: dict[Accent, str] = {"en-US": "General American", "en-GB": "Southern British"}
+# Pronunciation model vs written variety: vocabulary and spelling follow the second.
+_VARIETY_NAMES: dict[Accent, str] = {"en-US": "American English", "en-GB": "British English"}
 _LANGUAGE_NAMES = {"it": "Italian", "en": "English"}
 
 SYSTEM_PROMPT = """\
@@ -82,6 +86,42 @@ def candidate_issues(stored: StoredAttempt, scoring: ScoringConfig, limit: int) 
     return out[:limit]
 
 
+def candidates_from_words(
+    words: Sequence[WordScore], scoring: ScoringConfig, limit: int
+) -> list[Candidate]:
+    """Same selection as ``candidate_issues``, on a result straight from the scorer."""
+    out: list[Candidate] = []
+    for w in words:
+        if w.color == "green":
+            continue
+        for p in w.phonemes:
+            if p.error_type == "none" and scoring.color(p.score) == "green":
+                continue
+            out.append(
+                Candidate(
+                    word=w.word,
+                    expected=p.expected or NO_PHONEME,
+                    detected=p.detected,
+                    error_type=p.error_type,
+                    score=round(p.score, 1),
+                )
+            )
+    out.sort(key=lambda c: c.score)
+    return out[:limit]
+
+
+def accent_name(accent: Accent) -> str:
+    return _ACCENT_NAMES[accent]
+
+
+def variety_name(accent: Accent) -> str:
+    return _VARIETY_NAMES[accent]
+
+
+def language_name(language: Literal["it", "en"]) -> str:
+    return _LANGUAGE_NAMES[language]
+
+
 def system_prompt(accent: Accent, language: Literal["it", "en"]) -> str:
     return SYSTEM_PROMPT.format(
         language=_LANGUAGE_NAMES[language], accent_name=_ACCENT_NAMES[accent]
@@ -123,9 +163,41 @@ def user_prompt(
     return "Scorer data for this attempt:\n" + json.dumps(data, ensure_ascii=False, indent=1)
 
 
-def _clip_words(text: str, max_words: int) -> str:
+def clip_words(text: str, max_words: int) -> str:
     words = text.split()
     return text.strip() if len(words) <= max_words else " ".join(words[:max_words]) + "…"
+
+
+def ground_issues(
+    issues: Sequence[PhonemeIssue], candidates: Sequence[Candidate], max_issues: int, max_words: int
+) -> list[PhonemeIssue]:
+    """Keep only pronunciation issues that are in the scorer data; the scorer's phonemes win."""
+    by_word: dict[str, list[Candidate]] = {}
+    for c in candidates:
+        by_word.setdefault(_norm(c.word), []).append(c)
+
+    out: list[PhonemeIssue] = []
+    seen: set[tuple[str, str]] = set()
+    for issue in issues:
+        if len(out) == max_issues:
+            break
+        options = by_word.get(_norm(issue.word))
+        if not options:
+            continue  # not in the data: invented, drop it
+        match = next((c for c in options if c.expected == issue.expected_ipa.strip()), options[0])
+        key = (_norm(match.word), match.expected)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(
+            PhonemeIssue(
+                word=match.word,
+                expected_ipa=match.expected,
+                detected_ipa=match.detected,
+                tip_it=clip_words(issue.tip_it, max_words),
+            )
+        )
+    return out
 
 
 def sanitize(
@@ -135,35 +207,10 @@ def sanitize(
 
     When Claude names a candidate word but misquotes its phonemes, the scorer's values win.
     """
-    by_word: dict[str, list[Candidate]] = {}
-    for c in candidates:
-        by_word.setdefault(_norm(c.word), []).append(c)
-
-    issues: list[PhonemeIssue] = []
-    seen: set[tuple[str, str]] = set()
-    for issue in fb.top_issues:
-        options = by_word.get(_norm(issue.word))
-        if not options:
-            continue  # not in the data: invented, drop it
-        match = next((c for c in options if c.expected == issue.expected_ipa.strip()), options[0])
-        key = (_norm(match.word), match.expected)
-        if key in seen:
-            continue
-        seen.add(key)
-        issues.append(
-            PhonemeIssue(
-                word=match.word,
-                expected_ipa=match.expected,
-                detected_ipa=match.detected,
-                tip_it=_clip_words(issue.tip_it, cfg.max_tip_words),
-            )
-        )
-        if len(issues) == cfg.max_issues:
-            break
     return DrillFeedback(
-        summary_it=_clip_words(fb.summary_it, cfg.max_tip_words),
-        top_issues=issues,
-        next_attempt_tip_it=_clip_words(fb.next_attempt_tip_it, cfg.max_tip_words),
+        summary_it=clip_words(fb.summary_it, cfg.max_tip_words),
+        top_issues=ground_issues(fb.top_issues, candidates, cfg.max_issues, cfg.max_tip_words),
+        next_attempt_tip_it=clip_words(fb.next_attempt_tip_it, cfg.max_tip_words),
     )
 
 

@@ -62,25 +62,37 @@ def save_wav(path: Path, wav: Wave, sample_rate: int) -> None:
     sf.write(str(path), wav, sample_rate, subtype="PCM_16")  # pyright: ignore[reportUnknownMemberType]
 
 
-def trim_silence(wav: Wave, sample_rate: int, threshold_db: float) -> Wave:
+def trim_bounds(wav: Wave, sample_rate: int, threshold_db: float) -> tuple[int, int]:
+    """Sample range [start, end) left after trimming leading and trailing silence."""
     frame = max(1, int(sample_rate * _TRIM_FRAME_SECONDS))
     n = len(wav) // frame
     if n == 0:
-        return wav
+        return 0, len(wav)
     rms = np.sqrt(np.mean(wav[: n * frame].reshape(n, frame) ** 2, axis=1) + 1e-12)
     db = 20 * np.log10(rms / (rms.max() + 1e-12))
     active = np.flatnonzero(db > -threshold_db)
     if active.size == 0:
-        return wav
+        return 0, len(wav)
     pad = int(sample_rate * _TRIM_PAD_SECONDS)
     start = max(0, int(active[0]) * frame - pad)
     end = min(len(wav), (int(active[-1]) + 1) * frame + pad)
+    return start, end
+
+
+def trim_silence(wav: Wave, sample_rate: int, threshold_db: float) -> Wave:
+    start, end = trim_bounds(wav, sample_rate, threshold_db)
     return wav[start:end]
 
 
-def preprocess(wav: Wave, sample_rate: int, cfg: AudioConfig) -> Wave:
-    out = trim_silence(wav, sample_rate, cfg.trim_silence_db)
+def preprocess_with_offset(wav: Wave, sample_rate: int, cfg: AudioConfig) -> tuple[Wave, int]:
+    """Trimmed, peak-normalized audio and the number of leading samples that were removed."""
+    start, end = trim_bounds(wav, sample_rate, cfg.trim_silence_db)
+    out = wav[start:end]
     peak = float(np.abs(out).max()) if out.size else 0.0
     if peak > 0:
         out = (out * (cfg.target_peak / peak)).astype(np.float32)
-    return out
+    return out, start
+
+
+def preprocess(wav: Wave, sample_rate: int, cfg: AudioConfig) -> Wave:
+    return preprocess_with_offset(wav, sample_rate, cfg)[0]

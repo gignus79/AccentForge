@@ -1,4 +1,4 @@
-"""Thin wrapper over the Anthropic SDK: structured output calls with typed failures.
+"""Thin wrapper over the Anthropic SDK: structured output and streamed text, with typed failures.
 
 The API key comes from the Keychain and is passed explicitly; it is never logged.
 """
@@ -6,9 +6,9 @@ The API key comes from the Keychain and is passed explicitly; it is never logged
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal, Protocol, TypeVar
+from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeVar
 
 from pydantic import BaseModel
 
@@ -46,6 +46,12 @@ class LlmResult[T]:
     latency_ms: int
 
 
+@dataclass(frozen=True)
+class ChatMessage:
+    role: Literal["user", "assistant"]
+    text: str
+
+
 class StructuredLlm(Protocol):
     def parse(
         self,
@@ -57,6 +63,19 @@ class StructuredLlm(Protocol):
         max_tokens: int,
         effort: Effort,
     ) -> LlmResult[T]: ...
+
+    def stream_text(
+        self,
+        *,
+        model: str,
+        system: str,
+        messages: Sequence[ChatMessage],
+        max_tokens: int,
+        effort: Effort,
+        on_delta: Callable[[str], None],
+    ) -> LlmResult[str]:
+        """Plain-text reply; ``on_delta`` receives each piece as it arrives (blocking call)."""
+        ...
 
     def check_key(self) -> None:
         """Raise LlmError if the key cannot reach the API."""
@@ -136,6 +155,57 @@ class AnthropicLlm:
         return LlmResult(
             parsed=parsed,
             model=resp.model,
+            usage=TokenUsage(
+                input_tokens=u.input_tokens,
+                output_tokens=u.output_tokens,
+                cache_read_tokens=u.cache_read_input_tokens or 0,
+                cache_write_tokens=u.cache_creation_input_tokens or 0,
+            ),
+            latency_ms=latency_ms,
+        )
+
+    def stream_text(
+        self,
+        *,
+        model: str,
+        system: str,
+        messages: Sequence[ChatMessage],
+        max_tokens: int,
+        effort: Effort,
+        on_delta: Callable[[str], None],
+    ) -> LlmResult[str]:
+        # No `thinking` field and no sampling parameters: the current models reject some of their
+        # values, and `effort` alone keeps the reply fast. No server-side refusal fallback here:
+        # text already spoken could not be taken back, so a refusal is reported and can be retried.
+        t0 = time.perf_counter()
+        system_blocks: Any = [
+            {"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}
+        ]
+        turns: Any = [{"role": m.role, "content": m.text} for m in messages]
+        try:
+            with self._client.messages.stream(
+                model=model,
+                max_tokens=max_tokens,
+                system=system_blocks,
+                messages=turns,
+                output_config={"effort": effort},
+            ) as stream:
+                for piece in stream.text_stream:
+                    on_delta(piece)
+                final = stream.get_final_message()
+        except self._api_error as exc:
+            raise _map_error(exc) from exc
+        latency_ms = round((time.perf_counter() - t0) * 1000)
+
+        if final.stop_reason == "refusal":
+            raise LlmError("refused", str(final.stop_details or ""))
+        text = "".join(b.text for b in final.content if b.type == "text").strip()
+        if not text:
+            raise LlmError("api_error", f"empty reply (stop_reason={final.stop_reason})")
+        u = final.usage
+        return LlmResult(
+            parsed=text,
+            model=final.model,
             usage=TokenUsage(
                 input_tokens=u.input_tokens,
                 output_tokens=u.output_tokens,

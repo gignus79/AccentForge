@@ -128,6 +128,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/drill/attempts/{attempt_id}/fluency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attempt Fluency
+         * @description Pace, pauses, fillers and skipped words, from the ASR word timestamps (PRD §3.6).
+         *
+         *     Computed on demand from the saved recording and then kept with the attempt.
+         */
+        get: operations["attempt_fluency_drill_attempts__attempt_id__fluency_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/drill/attempts/{attempt_id}/feedback": {
         parameters: {
             query?: never;
@@ -183,10 +205,327 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attempts */
+        get: operations["attempts_attempts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attempts/{attempt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attempt */
+        get: operations["attempt_attempts__attempt_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attempts/{attempt_id}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attempt Audio */
+        get: operations["attempt_audio_attempts__attempt_id__audio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Recordings
+         * @description Delete every saved recording now; the scores are kept.
+         */
+        delete: operations["delete_recordings_recordings_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phonetics/guide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Guide
+         * @description The articulation guide for Italian speakers: one card per sound, usable offline.
+         */
+        get: operations["guide_phonetics_guide_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/models/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Models Status */
+        get: operations["models_status_models_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/models/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Models Download
+         * @description Start downloading the missing models in the background; poll /models/status.
+         *
+         *     A model is loaded as soon as its download ends.
+         */
+        post: operations["models_download_models_download_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/weaknesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weaknesses */
+        get: operations["weaknesses_analytics_weaknesses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recovery-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recovery
+         * @description A practice set for the user's weakest sounds (or for the sounds asked for).
+         *
+         *     Always answers: curated sentences are chosen locally; with Claude available, new sentences
+         *     for the same sounds are added in front. Every sentence contains a target sound.
+         */
+        post: operations["recovery_recovery_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/drill/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Drill Generate
+         * @description Sentences written by Claude for the given sounds (PRD §5.2). Needs the API key.
+         */
+        post: operations["drill_generate_drill_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conversations/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scenarios */
+        get: operations["scenarios_conversations_scenarios_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conversations/protocol": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Protocol
+         * @description Documents the WebSocket messages of /conversations/{id} (always answers empty lists).
+         */
+        get: operations["protocol_conversations_protocol_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conversations */
+        get: operations["conversations_conversations_get"];
+        put?: never;
+        /**
+         * Create
+         * @description Start a roleplay from a preset scenario or from the user's own description.
+         *
+         *     The conversation needs Claude (PRD §4.6): without a usable key nothing is created and the
+         *     answer says why.
+         */
+        post: operations["create_conversations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conversations/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["get_conversations__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conversations/{session_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End
+         * @description Close the session and write its wrap-up: up to three points to work on and the sounds
+         *     to practise. Calling it again returns the same summary.
+         */
+        post: operations["end_conversations__session_id__end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnalysisReadyEvent */
+        AnalysisReadyEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "analysis_ready";
+            /** Turn Id */
+            turn_id: number;
+            analysis: components["schemas"]["ConversationTurnAnalysis"];
+        };
+        /** AnalysisUnavailableEvent */
+        AnalysisUnavailableEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "analysis_unavailable";
+            /** Turn Id */
+            turn_id: number;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "no_api_key" | "offline" | "auth_error" | "rate_limited" | "api_error" | "refused" | "spend_limit";
+            /** Message */
+            message: string;
+        };
         /** ApiKeyIn */
         ApiKeyIn: {
             /**
@@ -208,6 +547,102 @@ export interface components {
             reason: ("no_api_key" | "offline" | "auth_error" | "rate_limited" | "api_error" | "refused" | "spend_limit") | null;
             /** Message */
             message: string | null;
+        };
+        /** AttemptDetail */
+        AttemptDetail: {
+            /** Attempt Id */
+            attempt_id: number;
+            /** Session Id */
+            session_id: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "drill" | "conversation";
+            /**
+             * Accent
+             * @enum {string}
+             */
+            accent: "en-US" | "en-GB";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Text */
+            text: string;
+            /** Session Title */
+            session_title: string | null;
+            /** Overall Score */
+            overall_score: number;
+            /**
+             * Color
+             * @enum {string}
+             */
+            color: "green" | "yellow" | "red";
+            /** Comparable */
+            comparable: boolean;
+            /** Has Audio */
+            has_audio: boolean;
+            /** Target Text */
+            target_text: string | null;
+            /** Transcript */
+            transcript: string | null;
+            /** Scorer Version */
+            scorer_version: string;
+            /** Words */
+            words: components["schemas"]["WordScore"][];
+            /** Focus */
+            focus: components["schemas"]["FocusItem"][];
+            fluency: components["schemas"]["FluencyMetrics"] | null;
+        };
+        /** AttemptListItem */
+        AttemptListItem: {
+            /** Attempt Id */
+            attempt_id: number;
+            /** Session Id */
+            session_id: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "drill" | "conversation";
+            /**
+             * Accent
+             * @enum {string}
+             */
+            accent: "en-US" | "en-GB";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Text */
+            text: string;
+            /** Session Title */
+            session_title: string | null;
+            /** Overall Score */
+            overall_score: number;
+            /**
+             * Color
+             * @enum {string}
+             */
+            color: "green" | "yellow" | "red";
+            /** Comparable */
+            comparable: boolean;
+            /** Has Audio */
+            has_audio: boolean;
+        };
+        /** AttemptListResponse */
+        AttemptListResponse: {
+            /** Items */
+            items: components["schemas"]["AttemptListItem"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
         };
         /** AudioError */
         AudioError: {
@@ -251,6 +686,123 @@ export interface components {
             /** Load Seconds */
             load_seconds?: number | null;
         };
+        /** Confusion */
+        Confusion: {
+            /** Detected */
+            detected: string[];
+            /** Note It */
+            note_it: string;
+        };
+        /** ConfusionCount */
+        ConfusionCount: {
+            /** Detected */
+            detected: string | null;
+            /** Count */
+            count: number;
+        };
+        /** ConversationCreate */
+        ConversationCreate: {
+            /** Scenario Id */
+            scenario_id?: string | null;
+            /** Custom Prompt */
+            custom_prompt?: string | null;
+            /** Accent */
+            accent?: ("en-US" | "en-GB") | null;
+        };
+        /** ConversationDetail */
+        ConversationDetail: {
+            /** Session Id */
+            session_id: number;
+            /** Title */
+            title: string;
+            /** Scenario Id */
+            scenario_id: string | null;
+            /** Custom Prompt */
+            custom_prompt: string | null;
+            /**
+             * Accent
+             * @enum {string}
+             */
+            accent: "en-US" | "en-GB";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Ended At */
+            ended_at: string | null;
+            /** Turns */
+            turns: components["schemas"]["TurnOut"][];
+            /** Cost Usd */
+            cost_usd: number;
+            summary: components["schemas"]["SummaryOut"] | null;
+        };
+        /** ConversationListItem */
+        ConversationListItem: {
+            /** Session Id */
+            session_id: number;
+            /** Title */
+            title: string;
+            /** Scenario Id */
+            scenario_id: string | null;
+            /**
+             * Accent
+             * @enum {string}
+             */
+            accent: "en-US" | "en-GB";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Ended At */
+            ended_at: string | null;
+            /** User Turns */
+            user_turns: number;
+            /** Mean Score */
+            mean_score: number | null;
+        };
+        /**
+         * ConversationProtocol
+         * @description Schema carrier: puts the WebSocket message types into the generated API contract.
+         */
+        ConversationProtocol: {
+            /** Server Events */
+            server_events: (components["schemas"]["ReadyEvent"] | components["schemas"]["PongEvent"] | components["schemas"]["TranscriptEvent"] | components["schemas"]["PronunciationEvent"] | components["schemas"]["ReplyTextDeltaEvent"] | components["schemas"]["ReplyAudioChunkEvent"] | components["schemas"]["ReplyDoneEvent"] | components["schemas"]["AnalysisReadyEvent"] | components["schemas"]["AnalysisUnavailableEvent"] | components["schemas"]["CostEvent"] | components["schemas"]["TurnDoneEvent"] | components["schemas"]["ErrorEvent"])[];
+            /** Client Messages */
+            client_messages: (components["schemas"]["TextTurnMessage"] | components["schemas"]["PingMessage"])[];
+        };
+        /** ConversationStart */
+        ConversationStart: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            unavailable: components["schemas"]["Unavailable"] | null;
+            conversation: components["schemas"]["ConversationDetail"] | null;
+        };
+        /** ConversationTurnAnalysis */
+        ConversationTurnAnalysis: {
+            /** Issues */
+            issues: components["schemas"]["GrammarIssue"][];
+            /** Natural Version */
+            natural_version: string;
+            /** Pronunciation Focus */
+            pronunciation_focus: components["schemas"]["PhonemeIssue"][];
+        };
+        /** CostEvent */
+        CostEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "cost";
+            /** Session Usd */
+            session_usd: number;
+            /** Spend Warning */
+            spend_warning: boolean;
+        };
         /** CuratedSentence */
         CuratedSentence: {
             /** Text */
@@ -261,6 +813,34 @@ export interface components {
              */
             level: "A2" | "B1" | "B2" | "C1";
         };
+        /** DayScore */
+        DayScore: {
+            /** Day */
+            day: string;
+            /** Mean Score */
+            mean_score: number;
+            /** Attempts */
+            attempts: number;
+        };
+        /** DownloadProgress */
+        DownloadProgress: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "idle" | "downloading" | "done" | "error";
+            /** Bytes Done */
+            bytes_done: number;
+            /** Bytes Total */
+            bytes_total: number | null;
+            /** Error */
+            error?: string | null;
+        };
+        /** DownloadRequest */
+        DownloadRequest: {
+            /** Components */
+            components?: ("scorer" | "tts" | "asr")[] | null;
+        };
         /** DrillAttemptResponse */
         DrillAttemptResponse: {
             /** Attempt Id */
@@ -269,6 +849,16 @@ export interface components {
             session_id: number;
             /** Previous Overall Score */
             previous_overall_score: number | null;
+            /** Previous Word Scores */
+            previous_word_scores: number[] | null;
+            /** Best Previous Score */
+            best_previous_score: number | null;
+            /** Green Streak */
+            green_streak: number;
+            /** Mastered */
+            mastered: boolean;
+            /** Focus */
+            focus: components["schemas"]["FocusItem"][];
             result: components["schemas"]["SentenceScore"];
         };
         /** DrillFeedback */
@@ -295,10 +885,203 @@ export interface components {
             /** Spend Warning */
             spend_warning: boolean;
         };
+        /** ErrorEvent */
+        ErrorEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "error";
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "turn" | "reply" | "audio";
+            /** Code */
+            code: ("audio_unreadable" | "audio_too_short" | "audio_too_long" | "audio_too_quiet" | "no_speech" | "asr_not_ready" | "text_invalid" | "session_ended" | "bad_message") | ("no_api_key" | "offline" | "auth_error" | "rate_limited" | "api_error" | "refused" | "spend_limit") | "tts_not_ready";
+            /** Message */
+            message: string;
+        };
         /** ErrorResponse */
         ErrorResponse: {
             /** Detail */
             detail: string;
+        };
+        /** FluencyDay */
+        FluencyDay: {
+            /** Day */
+            day: string;
+            /** Wpm */
+            wpm: number;
+            /** Pauses Per Attempt */
+            pauses_per_attempt: number;
+            /** Fillers Per Attempt */
+            fillers_per_attempt: number;
+            /** Attempts */
+            attempts: number;
+        };
+        /** FluencyMetrics */
+        FluencyMetrics: {
+            /** Word Count */
+            word_count: number;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Speech Ms */
+            speech_ms: number;
+            /** Wpm */
+            wpm: number;
+            /** Articulation Wpm */
+            articulation_wpm: number;
+            /**
+             * Pace
+             * @enum {string}
+             */
+            pace: "slow" | "ok" | "fast";
+            /** Pause Count */
+            pause_count: number;
+            /** Pause Ms Total */
+            pause_ms_total: number;
+            /** Longest Pause Ms */
+            longest_pause_ms: number;
+            /** Long Pause Count */
+            long_pause_count: number;
+            /** Pauses */
+            pauses: components["schemas"]["Pause"][];
+            /** Filler Count */
+            filler_count: number;
+            /** Fillers */
+            fillers: string[];
+            /** Repetition Count */
+            repetition_count: number;
+            /** Repetitions */
+            repetitions: string[];
+        };
+        /** FluencyResponse */
+        FluencyResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Reason */
+            reason: "no_recording" | null;
+            /** Message */
+            message: string | null;
+            /** Transcript */
+            transcript: string | null;
+            metrics: components["schemas"]["FluencyMetrics"] | null;
+            word_check: components["schemas"]["WordCheck"] | null;
+        };
+        /**
+         * FocusItem
+         * @description One sound to fix first, with its offline advice (the interactive correction loop).
+         */
+        FocusItem: {
+            /** Word Idx */
+            word_idx: number;
+            /** Word */
+            word: string;
+            /** Phoneme Idx */
+            phoneme_idx: number;
+            /** Expected */
+            expected: string | null;
+            /** Detected */
+            detected: string | null;
+            /**
+             * Error Type
+             * @enum {string}
+             */
+            error_type: "none" | "substitution" | "deletion" | "insertion";
+            /** Score */
+            score: number;
+            /** Tip Id */
+            tip_id: string | null;
+            /** Title It */
+            title_it: string;
+            /** Advice It */
+            advice_it: string;
+            /** Keyword */
+            keyword: string | null;
+        };
+        /** GenerateRequest */
+        GenerateRequest: {
+            /** Target Phonemes */
+            target_phonemes: string[];
+            /** Count */
+            count?: number | null;
+            /**
+             * Level
+             * @default B1
+             * @enum {string}
+             */
+            level: "A2" | "B1" | "B2" | "C1";
+            /** Accent */
+            accent?: ("en-US" | "en-GB") | null;
+        };
+        /** GenerateResponse */
+        GenerateResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            unavailable: components["schemas"]["Unavailable"] | null;
+            /** Sentences */
+            sentences: components["schemas"]["PracticeSentence"][];
+        };
+        /** GeneratedSentenceOut */
+        GeneratedSentenceOut: {
+            /** Id */
+            id: number;
+            /** Text */
+            text: string;
+            /** Target Phonemes */
+            target_phonemes: string[];
+            /** Level */
+            level: string | null;
+            /** Accent */
+            accent: string | null;
+        };
+        /** GrammarExample */
+        GrammarExample: {
+            /** Span */
+            span: string;
+            /** Correction */
+            correction: string;
+            /** Explanation */
+            explanation: string;
+        };
+        /** GrammarIssue */
+        GrammarIssue: {
+            /** Span */
+            span: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "tense" | "preposition" | "article" | "word_order" | "false_friend" | "calque" | "vocabulary" | "other";
+            /** Correction */
+            correction: string;
+            /** Explanation It */
+            explanation_it: string;
+        };
+        /** GrammarStat */
+        GrammarStat: {
+            /** Category */
+            category: string;
+            /** Label It */
+            label_it: string;
+            /** Count */
+            count: number;
+            /** Examples */
+            examples: components["schemas"]["GrammarExample"][];
+        };
+        /** GuideResponse */
+        GuideResponse: {
+            /** Tips */
+            tips: components["schemas"]["PhonemeTip"][];
+            /** Insertions */
+            insertions: components["schemas"]["InsertionTip"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -318,6 +1101,93 @@ export interface components {
             scorer_version: string;
             /** Components */
             components: components["schemas"]["ComponentStatus"][];
+        };
+        /** InsertionStat */
+        InsertionStat: {
+            /** Key */
+            key: string;
+            /** Tip Id */
+            tip_id: string | null;
+            /** Title It */
+            title_it: string;
+            /** Count */
+            count: number;
+            /** Examples */
+            examples: string[];
+        };
+        /** InsertionTip */
+        InsertionTip: {
+            /** Id */
+            id: string;
+            /** Inserted */
+            inserted: string[];
+            /** Title It */
+            title_it: string;
+            /** Note It */
+            note_it: string;
+        };
+        /** ModelStatus */
+        ModelStatus: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "scorer" | "tts" | "asr";
+            /** Repo Id */
+            repo_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_downloaded" | "not_loaded" | "loading" | "ready" | "error";
+            /** Error */
+            error: string | null;
+            /** Load Seconds */
+            load_seconds: number | null;
+            download: components["schemas"]["DownloadProgress"];
+        };
+        /** ModelsStatusResponse */
+        ModelsStatusResponse: {
+            /** Models */
+            models: components["schemas"]["ModelStatus"][];
+            /** All Ready */
+            all_ready: boolean;
+            /** Missing */
+            missing: ("scorer" | "tts" | "asr")[];
+        };
+        /** Overview */
+        Overview: {
+            /** Days */
+            days: number;
+            /** Scorer Version */
+            scorer_version: string;
+            /** Attempts */
+            attempts: number;
+            /** Drill Attempts */
+            drill_attempts: number;
+            /** Conversation Turns */
+            conversation_turns: number;
+            /** Excluded Attempts */
+            excluded_attempts: number;
+            /** Practice Days */
+            practice_days: number;
+            /** Streak Days */
+            streak_days: number;
+            /** Mean Score */
+            mean_score: number | null;
+            /** Best Score */
+            best_score: number | null;
+        };
+        /** Pause */
+        Pause: {
+            /** After Word Idx */
+            after_word_idx: number;
+            /** Start Ms */
+            start_ms: number;
+            /** End Ms */
+            end_ms: number;
+            /** Duration Ms */
+            duration_ms: number;
         };
         /** PhonemeIssue */
         PhonemeIssue: {
@@ -351,6 +1221,224 @@ export interface components {
             start_ms: number | null;
             /** End Ms */
             end_ms: number | null;
+        };
+        /** PhonemeTip */
+        PhonemeTip: {
+            /** Id */
+            id: string;
+            /** Expected */
+            expected: string[];
+            /** Title It */
+            title_it: string;
+            /** Keyword */
+            keyword: string;
+            /** How It */
+            how_it: string;
+            /** Italian Trap It */
+            italian_trap_it: string;
+            /** Check It */
+            check_it?: string | null;
+            /** Minimal Pairs */
+            minimal_pairs?: string[][];
+            /** Practice Words */
+            practice_words?: string[];
+            /** Group Id */
+            group_id?: string | null;
+            /** Deletion Note It */
+            deletion_note_it?: string | null;
+            /** Accent Notes It */
+            accent_notes_it?: {
+                [key: string]: string;
+            };
+            /** Confusion */
+            confusion?: components["schemas"]["Confusion"][];
+        };
+        /** PingMessage */
+        PingMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "ping";
+        };
+        /** PongEvent */
+        PongEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "pong";
+        };
+        /** PracticeSentence */
+        PracticeSentence: {
+            /** Text */
+            text: string;
+            /** Target Phonemes */
+            target_phonemes: string[];
+            /** Level */
+            level: ("A2" | "B1" | "B2" | "C1") | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "curated" | "claude";
+        };
+        /** PracticeSound */
+        PracticeSound: {
+            /** Key */
+            key: string;
+            /** Tip Id */
+            tip_id: string | null;
+            /** Title It */
+            title_it: string;
+            /** Keyword */
+            keyword: string | null;
+            /** Phonemes */
+            phonemes: string[];
+            /** Mean Score */
+            mean_score: number;
+            /** Count */
+            count: number;
+            /** Examples */
+            examples: string[];
+        };
+        /** PronunciationEvent */
+        PronunciationEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "pronunciation";
+            /** Turn Id */
+            turn_id: number;
+            /** Attempt Id */
+            attempt_id: number;
+            result: components["schemas"]["SentenceScore"];
+            /** Focus */
+            focus: components["schemas"]["FocusItem"][];
+        };
+        /** PurgeResult */
+        PurgeResult: {
+            /** Removed */
+            removed: number;
+        };
+        /** ReadyEvent */
+        ReadyEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "ready";
+            /** Session Id */
+            session_id: number;
+        };
+        /** RecoveryRequest */
+        RecoveryRequest: {
+            /** Phonemes */
+            phonemes?: string[] | null;
+            /** Count */
+            count?: number | null;
+            /**
+             * Use Claude
+             * @default true
+             */
+            use_claude: boolean;
+        };
+        /** RecoverySession */
+        RecoverySession: {
+            /**
+             * Accent
+             * @enum {string}
+             */
+            accent: "en-US" | "en-GB";
+            /**
+             * Based On
+             * @enum {string}
+             */
+            based_on: "request" | "history" | "defaults";
+            /** Targets */
+            targets: components["schemas"]["RecoveryTarget"][];
+            /** Sentences */
+            sentences: components["schemas"]["PracticeSentence"][];
+            /** Verified */
+            verified: boolean;
+            claude: components["schemas"]["Unavailable"] | null;
+        };
+        /** RecoveryTarget */
+        RecoveryTarget: {
+            /** Key */
+            key: string;
+            /** Tip Id */
+            tip_id: string | null;
+            /** Title It */
+            title_it: string;
+            /** Keyword */
+            keyword: string | null;
+            /** Phonemes */
+            phonemes: string[];
+            /** Mean Score */
+            mean_score: number | null;
+        };
+        /** ReplyAudioChunkEvent */
+        ReplyAudioChunkEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "reply_audio_chunk";
+            /** Seq */
+            seq: number;
+            /** Text */
+            text: string;
+            /** Sample Rate */
+            sample_rate: number;
+            /** Audio B64 */
+            audio_b64: string;
+        };
+        /** ReplyDoneEvent */
+        ReplyDoneEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "reply_done";
+            /** Turn Id */
+            turn_id: number;
+            /** Turn Idx */
+            turn_idx: number;
+            /** Text */
+            text: string;
+        };
+        /** ReplyTextDeltaEvent */
+        ReplyTextDeltaEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "reply_text_delta";
+            /** Text */
+            text: string;
+        };
+        /**
+         * ScenarioInfo
+         * @description What the UI needs to list a scenario (the prompt parts stay in the engine).
+         */
+        ScenarioInfo: {
+            /** Id */
+            id: string;
+            /** Title It */
+            title_it: string;
+            /** Description It */
+            description_it: string;
+            /** Partner It */
+            partner_it: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "A2" | "B1" | "B2" | "C1";
+            /** Icon */
+            icon: string;
         };
         /** SentenceGroup */
         SentenceGroup: {
@@ -395,12 +1483,45 @@ export interface components {
             groups: components["schemas"]["SentenceGroup"][];
             /** User Sentences */
             user_sentences: components["schemas"]["UserSentence"][];
+            /** Generated Sentences */
+            generated_sentences: components["schemas"]["GeneratedSentenceOut"][];
         };
         /** SettingsResponse */
         SettingsResponse: {
             settings: components["schemas"]["UserSettings"];
             /** Has Api Key */
             has_api_key: boolean;
+        };
+        /** SoundStat */
+        SoundStat: {
+            /** Key */
+            key: string;
+            /** Tip Id */
+            tip_id: string | null;
+            /** Title It */
+            title_it: string;
+            /** Keyword */
+            keyword: string | null;
+            /** Group Id */
+            group_id: string | null;
+            /** Phonemes */
+            phonemes: string[];
+            /** Count */
+            count: number;
+            /** Mean Score */
+            mean_score: number;
+            /** Error Count */
+            error_count: number;
+            /** Error Rate */
+            error_rate: number;
+            /** Confusions */
+            confusions: components["schemas"]["ConfusionCount"][];
+            /** Examples */
+            examples: string[];
+            /** Trend */
+            trend: components["schemas"]["TrendPoint"][];
+            /** Change */
+            change: number | null;
         };
         /** SpendStatus */
         SpendStatus: {
@@ -412,6 +1533,38 @@ export interface components {
             warning: boolean;
             /** Blocked */
             blocked: boolean;
+        };
+        /** SummaryOut */
+        SummaryOut: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "claude" | "local";
+            /** Overview It */
+            overview_it: string;
+            /** Points */
+            points: components["schemas"]["SummaryPoint"][];
+            /** Practice Sounds */
+            practice_sounds: components["schemas"]["PracticeSound"][];
+            unavailable: components["schemas"]["Unavailable"] | null;
+        };
+        /** SummaryPoint */
+        SummaryPoint: {
+            /** Title It */
+            title_it: string;
+            /** Detail It */
+            detail_it: string;
+        };
+        /** TextTurnMessage */
+        TextTurnMessage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "text";
+            /** Text */
+            text: string;
         };
         /** Timings */
         Timings: {
@@ -426,6 +1579,32 @@ export interface components {
             /** Total Ms */
             total_ms: number;
         };
+        /** TranscriptEvent */
+        TranscriptEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "transcript";
+            /** Turn Id */
+            turn_id: number;
+            /** Turn Idx */
+            turn_idx: number;
+            /** Text */
+            text: string;
+            /** Spoken */
+            spoken: boolean;
+            fluency: components["schemas"]["FluencyMetrics"] | null;
+        };
+        /** TrendPoint */
+        TrendPoint: {
+            /** Day */
+            day: string;
+            /** Mean Score */
+            mean_score: number;
+            /** Count */
+            count: number;
+        };
         /** TtsRequest */
         TtsRequest: {
             /** Text */
@@ -436,6 +1615,51 @@ export interface components {
             speed?: number | null;
             /** Voice */
             voice?: string | null;
+        };
+        /** TurnDoneEvent */
+        TurnDoneEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "turn_done";
+            /** Turn Id */
+            turn_id: number | null;
+        };
+        /** TurnOut */
+        TurnOut: {
+            /** Turn Id */
+            turn_id: number;
+            /** Idx */
+            idx: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+            /** Text */
+            text: string;
+            /** Attempt Id */
+            attempt_id: number | null;
+            /** Overall Score */
+            overall_score: number | null;
+            /** Color */
+            color: ("green" | "yellow" | "red") | null;
+            fluency: components["schemas"]["FluencyMetrics"] | null;
+            analysis: components["schemas"]["ConversationTurnAnalysis"] | null;
+        };
+        /**
+         * Unavailable
+         * @description Why a Claude feature cannot answer now, with the Italian text the UI shows.
+         */
+        Unavailable: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "no_api_key" | "offline" | "auth_error" | "rate_limited" | "api_error" | "refused" | "spend_limit";
+            /** Message */
+            message: string;
         };
         /** UserSentence */
         UserSentence: {
@@ -516,6 +1740,30 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WeaknessesResponse */
+        WeaknessesResponse: {
+            overview: components["schemas"]["Overview"];
+            /** Sounds */
+            sounds: components["schemas"]["SoundStat"][];
+            /** Insertions */
+            insertions: components["schemas"]["InsertionStat"][];
+            /** Score Trend */
+            score_trend: components["schemas"]["DayScore"][];
+            /** Fluency Trend */
+            fluency_trend: components["schemas"]["FluencyDay"][];
+            /** Grammar */
+            grammar: components["schemas"]["GrammarStat"][];
+        };
+        /**
+         * WordCheck
+         * @description Target sentence vs what the ASR heard: skipped and added words only.
+         */
+        WordCheck: {
+            /** Missing */
+            missing: string[];
+            /** Extra */
+            extra: string[];
         };
         /** WordScore */
         WordScore: {
@@ -794,6 +2042,51 @@ export interface operations {
             };
         };
     };
+    attempt_fluency_drill_attempts__attempt_id__fluency_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FluencyResponse"];
+                };
+            };
+            /** @description attempt not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description speech recogniser not ready */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     attempt_feedback_drill_attempts__attempt_id__feedback_get: {
         parameters: {
             query?: never;
@@ -898,6 +2191,474 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attempts_attempts_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                mode?: ("drill" | "conversation") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attempt_attempts__attempt_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptDetail"];
+                };
+            };
+            /** @description attempt not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attempt_audio_attempts__attempt_id__audio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description the user's recording */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/wav": unknown;
+                };
+            };
+            /** @description no recording (never saved, or removed by retention) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_recordings_recordings_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurgeResult"];
+                };
+            };
+        };
+    };
+    guide_phonetics_guide_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideResponse"];
+                };
+            };
+        };
+    };
+    models_status_models_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelsStatusResponse"];
+                };
+            };
+        };
+    };
+    models_download_models_download_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DownloadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelsStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    weaknesses_analytics_weaknesses_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeaknessesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recovery_recovery_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoverySession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    drill_generate_drill_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scenarios_conversations_scenarios_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioInfo"][];
+                };
+            };
+        };
+    };
+    protocol_conversations_protocol_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationProtocol"];
+                };
+            };
+        };
+    };
+    conversations_conversations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationListItem"][];
+                };
+            };
+        };
+    };
+    create_conversations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationStart"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_conversations__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+            /** @description conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_conversations__session_id__end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+            /** @description conversation not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

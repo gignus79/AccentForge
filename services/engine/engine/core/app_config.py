@@ -39,9 +39,14 @@ class PathsConfig(_Frozen):
         return Path(override or self.data_dir).expanduser()
 
 
+class DownloadSpec(_Frozen):
+    patterns: list[str]  # files of the Hugging Face repository to fetch
+
+
 class ModelsConfig(_Frozen):
     prewarm: bool
     prewarm_order: list[Component]
+    download: dict[Component, DownloadSpec]
 
 
 class StorageConfig(_Frozen):
@@ -76,6 +81,44 @@ class DrillConfig(_Frozen):
     min_seconds: float
     min_peak_dbfs: float
     max_user_text_chars: int
+    max_focus: int
+    mastery_streak: int
+
+
+class FluencyConfig(_Frozen):
+    pause_min_ms: int
+    long_pause_ms: int
+    fillers: list[str]
+    wpm_slow: float
+    wpm_fast: float
+
+
+class ConversationConfig(_Frozen):
+    max_seconds: float
+    min_seconds: float
+    min_peak_dbfs: float
+    max_text_chars: int
+    custom_prompt_max_chars: int
+    history_max_turns: int
+    history_keep_turns: int
+    tts_min_sentence_chars: int
+    score_max_words: int
+    score_split_gap_ms: int
+    score_pad_ms: int
+    practice_phonemes: int
+    min_phoneme_observations: int
+
+
+class AnalyticsConfig(_Frozen):
+    default_days: int
+    max_days: int
+    min_phoneme_observations: int
+    max_phonemes: int
+    max_confusions: int
+    max_examples: int
+    recovery_phonemes: int
+    recovery_sentences: int
+    history_page_size: int
 
 
 class TtsConfig(_Frozen):
@@ -104,6 +147,34 @@ class DrillFeedbackLlmConfig(_Frozen):
     max_candidates: int
 
 
+class TextLlmConfig(_Frozen):
+    max_tokens: int
+    effort: Effort
+
+
+class TurnAnalysisLlmConfig(_Frozen):
+    max_tokens: int
+    effort: Effort
+    max_issues: int
+    max_pronunciation: int
+    max_words: int
+    max_candidates: int
+
+
+class SessionSummaryLlmConfig(_Frozen):
+    max_tokens: int
+    effort: Effort
+    max_points: int
+    max_words: int
+
+
+class DrillGenerationLlmConfig(_Frozen):
+    max_tokens: int
+    effort: Effort
+    max_count: int
+    default_count: int
+
+
 class LlmConfig(_Frozen):
     max_retries: int
     timeout_seconds: float
@@ -111,6 +182,12 @@ class LlmConfig(_Frozen):
     fallback_models: list[str]
     spend_warning_fraction: float
     drill_feedback: DrillFeedbackLlmConfig
+    conversation_reply: TextLlmConfig
+    conversation_opening: TextLlmConfig
+    turn_analysis: TurnAnalysisLlmConfig
+    session_summary: SessionSummaryLlmConfig
+    history_summary: TextLlmConfig
+    drill_generation: DrillGenerationLlmConfig
     prices: dict[str, TokenPrice]
     unknown_model_price: TokenPrice
 
@@ -127,6 +204,9 @@ class AppConfig(_Frozen):
     user_defaults: UserDefaults
     user_limits: UserLimits
     drill: DrillConfig
+    fluency: FluencyConfig
+    conversation: ConversationConfig
+    analytics: AnalyticsConfig
     tts: TtsConfig
     llm: LlmConfig
 

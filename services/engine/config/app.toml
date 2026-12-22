@@ -21,6 +21,16 @@ prewarm = true
 # Components warmed up at startup, in this order (one heavy job at a time).
 prewarm_order = ["scorer", "tts", "asr"]
 
+# First-run download (PRD §3.8): only these files of each Hugging Face repository are fetched.
+[models.download.scorer]
+patterns = ["config.json", "preprocessor_config.json", "vocab.json", "pytorch_model.bin"]
+
+[models.download.tts]
+patterns = ["config.json", "kokoro-v1_0.pth", "voices/a*.pt", "voices/b*.pt"]
+
+[models.download.asr]
+patterns = ["config.json", "weights.safetensors", "weights.npz"]
+
 [storage]
 db_file = "accentforge.db"           # relative to data_dir
 recordings_dir = "recordings"
@@ -55,8 +65,57 @@ max_words = 15
 # Recordings shorter or quieter than this are rejected ("non ti ho sentito") instead of scored.
 min_seconds = 0.5
 min_peak_dbfs = -35.0
-# Pasted text is split into sentences of at most max_words words (PRD §5.2).
-max_user_text_chars = 2000
+# Pasted text is split into sentences of at most max_words words (PRD §5.2). Long enough for an
+# article paragraph read aloud sentence by sentence.
+max_user_text_chars = 6000
+# Local, offline correction: the weakest sounds of an attempt shown first, each with an
+# articulation tip from config/phoneme_tips.toml (no Claude needed).
+max_focus = 3
+# A sound is "mastered" in the word-practice loop after this many green attempts in a row.
+mastery_streak = 2
+
+# Fluency metrics from the Whisper word timestamps (PRD §3.6).
+[fluency]
+pause_min_ms = 300
+long_pause_ms = 1000
+# Hesitation sounds, lower-case, as Whisper may write them.
+fillers = ["uh", "um", "uhm", "er", "erm", "eh", "ehm", "ah", "hmm", "mm", "mmm", "mhm"]
+# Bands shown in the UI for the speaking rate (words per minute of connected speech).
+wpm_slow = 100.0
+wpm_fast = 180.0
+
+# Conversation / roleplay (PRD §5.3).
+[conversation]
+max_seconds = 30.0
+min_seconds = 0.4
+min_peak_dbfs = -35.0
+max_text_chars = 500            # typed turn
+custom_prompt_max_chars = 600   # free scenario described by the user
+# Turns kept verbatim in the prompt; older ones are summarised by fast_model (PRD §4.4).
+history_max_turns = 12
+history_keep_turns = 6
+# The reply is cut into sentences for TTS; a sentence is spoken once it has this many characters.
+tts_min_sentence_chars = 12
+# A long turn is scored in pieces of at most this many words, cut at pauses when possible: the
+# scorer's cost grows with the square of the length, and a piece is as fast as a drill sentence.
+score_max_words = 12
+score_split_gap_ms = 250
+score_pad_ms = 150
+# Weak sounds of a session offered as "allena questi suoni".
+practice_phonemes = 3
+min_phoneme_observations = 2
+
+# Dashboard (PRD §5.4).
+[analytics]
+default_days = 30
+max_days = 365
+min_phoneme_observations = 3    # a sound seen fewer times is not ranked
+max_phonemes = 12
+max_confusions = 3
+max_examples = 4
+recovery_phonemes = 3
+recovery_sentences = 6
+history_page_size = 30
 
 [tts]
 max_chars = 300
@@ -81,6 +140,44 @@ effort = "medium"
 max_issues = 2               # PRD §4.2: at most 2, checked after the response (truncate, never fail)
 max_tip_words = 40           # the prompt asks for ~25 words; longer tips are cut here
 max_candidates = 8           # weakest phonemes sent to Claude as the only issues it may discuss
+
+# In-role reply of the conversation partner (fast_model, streamed, PRD §4.3).
+[llm.conversation_reply]
+max_tokens = 1200
+effort = "low"
+
+# Opening line of a free scenario (fast_model).
+[llm.conversation_opening]
+max_tokens = 800
+effort = "low"
+
+# Correction drawer of a conversation turn (coach_model, structured).
+[llm.turn_analysis]
+max_tokens = 4000
+effort = "medium"
+max_issues = 3
+max_pronunciation = 2
+max_words = 45
+max_candidates = 6
+
+# End-of-session summary (coach_model, structured).
+[llm.session_summary]
+max_tokens = 3000
+effort = "medium"
+max_points = 3
+max_words = 45
+
+# Rolling summary of old turns (fast_model).
+[llm.history_summary]
+max_tokens = 800
+effort = "low"
+
+# Drill sentences written for target sounds (coach_model, structured, checked with G2P).
+[llm.drill_generation]
+max_tokens = 3000
+effort = "medium"
+max_count = 10
+default_count = 6
 
 # USD per million tokens [DA VERIFICARE prezzi correnti]. Source: Anthropic price list as of
 # 2026-11-03. cache_write = 1.25 x input (5-minute cache). A model missing from this table is

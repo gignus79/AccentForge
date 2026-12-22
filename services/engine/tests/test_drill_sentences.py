@@ -7,6 +7,7 @@ from functools import lru_cache
 import pytest
 from fastapi.testclient import TestClient
 
+from engine.core.app_config import default_app_config
 from engine.core.config import Accent, default_scoring_config
 from engine.core.drill_sentences import default_curated, split_user_text
 from engine.phonetics.acoustic import load_vocab
@@ -66,4 +67,5 @@ def test_sentences_api(client: TestClient) -> None:
     assert client.delete(f"/drill/sentences/{created[0]['id']}").status_code == 204
     assert client.delete(f"/drill/sentences/{created[0]['id']}").status_code == 404
     assert client.post("/drill/sentences", json={"text": "?!"}).status_code == 422
-    assert client.post("/drill/sentences", json={"text": "a " * 1001}).status_code == 422
+    too_long = "a " * (default_app_config().drill.max_user_text_chars // 2 + 1)
+    assert client.post("/drill/sentences", json={"text": too_long}).status_code == 422

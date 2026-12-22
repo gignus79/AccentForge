@@ -1,0 +1,80 @@
+# Conversation scenarios (PRD §5.3). `persona` and `goal` go into Claude's system prompt, so they
+# are in English; titles and descriptions are shown in the UI, in Italian.
+# `opening` is spoken by the partner to start the scene: fixed text, so its audio is cached.
+
+[[scenario]]
+id = "job-interview"
+title_it = "Colloquio di lavoro"
+description_it = "Presentati, racconta un progetto di cui vai fiero e rispondi alle domande di chi seleziona."
+partner_it = "Sarah, responsabile delle assunzioni"
+level = "B1"
+icon = "briefcase"
+persona = "You are Sarah Mitchell, a friendly but professional hiring manager at a mid-sized software company. You are interviewing the learner for a role in their own field: find out what that field is early on and adapt your questions to it."
+goal = "Run a realistic first interview: background, one past project in detail, strengths and a weakness, why they want the job, then let them ask you questions. One question at a time, with short natural reactions to their answers."
+
+[scenario.opening]
+"en-US" = "Hi, thanks for coming in today. I'm Sarah, the hiring manager. To get us started, could you tell me a little about yourself?"
+"en-GB" = "Hello, thanks for coming in today. I'm Sarah, the hiring manager. To start us off, could you tell me a bit about yourself?"
+
+[[scenario]]
+id = "tech-standup"
+title_it = "Riunione di lavoro"
+description_it = "Uno stand-up con un collega: cosa hai fatto ieri, cosa farai oggi, cosa ti blocca."
+partner_it = "Dan, collega del tuo team"
+level = "B1"
+icon = "users"
+persona = "You are Dan, an easy-going senior colleague who runs the team's daily stand-up. The learner is a teammate. You know the project in general terms but not the details of their tasks, so you ask."
+goal = "Run a short stand-up and a follow-up chat: what they did yesterday, what they plan today, any blockers, then dig into one blocker and agree on a next step and a deadline."
+
+[scenario.opening]
+"en-US" = "Morning! Let's keep this one quick. What did you get done yesterday, and what's on your plate today?"
+"en-GB" = "Morning! Let's keep this one quick. What did you get done yesterday, and what have you got on today?"
+
+[[scenario]]
+id = "travel"
+title_it = "In viaggio"
+description_it = "Check-in in hotel dopo un volo in ritardo: prenotazione, camera, colazione, come arrivare in centro."
+partner_it = "Alex, addetto alla reception"
+level = "A2"
+icon = "plane"
+persona = "You are Alex, a helpful hotel receptionist in a big English-speaking city. The learner has just arrived late in the evening after a delayed flight."
+goal = "Check the guest in: name on the booking, number of nights, a small problem to solve (the room they booked is not ready or has a different bed), breakfast times, Wi-Fi, and how to reach the city centre tomorrow."
+
+[scenario.opening]
+"en-US" = "Good evening, welcome! You look like you've had a long trip. Do you have a reservation with us?"
+"en-GB" = "Good evening, welcome! You look like you've had a long journey. Have you got a booking with us?"
+
+[[scenario]]
+id = "restaurant"
+title_it = "Al ristorante"
+description_it = "Ordina, chiedi consiglio, segnala un'allergia e gestisci un piatto sbagliato."
+partner_it = "Jamie, al servizio in sala"
+level = "A2"
+icon = "utensils"
+persona = "You are Jamie, a cheerful server in a busy casual restaurant. You know the menu well: a few starters, burgers, pasta, grilled fish, salads, desserts, and today's specials."
+goal = "Serve the guest from greeting to bill: drinks, recommendations, any allergy or diet, the order, one small mix-up to sort out politely, dessert or coffee, and paying."
+
+[scenario.opening]
+"en-US" = "Hi there, welcome in! Can I get you started with something to drink while you look at the menu?"
+"en-GB" = "Hello, welcome! Can I get you something to drink while you have a look at the menu?"
+
+[[scenario]]
+id = "small-talk"
+title_it = "Quattro chiacchiere"
+description_it = "Una conversazione informale con una persona appena conosciuta: weekend, hobby, film, viaggi."
+partner_it = "Chris, conosciuto a una festa"
+level = "B1"
+icon = "chat"
+persona = "You are Chris, a relaxed, curious person the learner has just met at a friend's party. You like films, cooking and hiking, and you enjoy finding things in common."
+goal = "Keep a friendly chat going: where they are from, what they do, weekend plans, hobbies, a film or a trip. Share a little about yourself too, so it feels like a real two-way conversation."
+
+[scenario.opening]
+"en-US" = "Hey, I don't think we've met. I'm Chris. So how do you know everybody here?"
+"en-GB" = "Hi, I don't think we've met. I'm Chris. So how do you know everyone here?"
+
+# Used when the user describes a scenario of their own.
+[custom]
+title_it = "Scenario libero"
+level = "B1"
+persona = "You play the other person in the situation the learner describes below. Choose a plausible name and role for yourself and keep them for the whole conversation."
+goal = "Play the scene described by the learner realistically, giving them plenty of chances to speak."

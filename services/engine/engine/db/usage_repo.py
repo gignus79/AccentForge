@@ -67,6 +67,25 @@ def spend_since(db: Database, since: datetime, cfg: LlmConfig) -> float:
     )
 
 
+def session_cost(db: Database, session_id: int, cfg: LlmConfig) -> float:
+    """Estimated Claude cost of one practice session, in USD."""
+    with db.session() as s:
+        rows = s.exec(select(LlmCall).where(LlmCall.session_id == session_id)).all()
+    return round(
+        sum(
+            cost_usd(
+                cfg.price(r.model),
+                r.input_tokens,
+                r.output_tokens,
+                r.cache_read_tokens,
+                r.cache_write_tokens,
+            )
+            for r in rows
+        ),
+        4,
+    )
+
+
 def spend_status(db: Database, cfg: LlmConfig, limit_usd: float) -> SpendStatus:
     spent = spend_since(db, month_start(), cfg)
     limited = limit_usd > 0
