@@ -22,50 +22,58 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --af-canvas: #f4f3fb;
+  --af-canvas: #f0f5f3;
   --af-surface: #ffffff;
-  --af-sunken: #ecebf7;
-  --af-line: #d9d6ec;
-  --af-line-strong: #8782b3;
-  --af-ink: #1b1933;
-  --af-ink-2: #4f4c75;
-  --af-ink-3: #66638c;
-  --af-brand: #5746d9;
-  --af-brand-hover: #4737c2;
-  --af-brand-ink: #4636c0;
-  --af-brand-soft: #ebe8fd;
+  --af-sunken: #e6eeea;
+  --af-line: #cddbd5;
+  --af-line-strong: #6c8e81;
+  --af-ink: #0c1f18;
+  --af-ink-2: #39564b;
+  --af-ink-3: #516e62;
+  --af-brand: #00785b;
+  --af-brand-hover: #016a50;
+  --af-brand-from: #0b853d;
+  --af-brand-to: #046d65;
+  --af-brand-from-hover: #0a7736;
+  --af-brand-to-hover: #066059;
+  --af-brand-ink: #055947;
+  --af-brand-soft: #d2f1eb;
   --af-on-brand: #ffffff;
-  --af-good: #12805c;
-  --af-good-soft: #ddf5ea;
-  --af-good-ink: #0b5c41;
+  --af-good: #3c7f2d;
+  --af-good-soft: #e2f5dd;
+  --af-good-ink: #2c5b21;
   --af-near: #b86e00;
   --af-near-soft: #fdefd3;
   --af-near-ink: #7a4700;
   --af-off: #c52f47;
   --af-off-soft: #fde3e7;
   --af-off-ink: #96152b;
-  --af-shadow-tint: rgb(87 70 217 / 0.35);
-  --af-glow: rgb(87 70 217 / 0.13);
+  --af-shadow-tint: rgb(0 120 91 / 0.35);
+  --af-glow: rgb(11 133 61 / 0.13);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --af-canvas: #0f0e1c;
-  --af-surface: #191830;
-  --af-sunken: #232141;
-  --af-line: #33315a;
-  --af-line-strong: #6f6ba8;
-  --af-ink: #efeefa;
-  --af-ink-2: #bdbadb;
-  --af-ink-3: #9c99c2;
-  --af-brand: #6a5ae6;
-  --af-brand-hover: #5a4ad6;
-  --af-brand-ink: #b6adff;
-  --af-brand-soft: #2a2758;
+  --af-canvas: #08120e;
+  --af-surface: #0c1f18;
+  --af-sunken: #112a21;
+  --af-line: #1c3c30;
+  --af-line-strong: #4e7a69;
+  --af-ink: #e9f1ed;
+  --af-ink-2: #acc2b9;
+  --af-ink-3: #87a498;
+  --af-brand: #067b5d;
+  --af-brand-hover: #096d53;
+  --af-brand-from: #0d873e;
+  --af-brand-to: #027068;
+  --af-brand-from-hover: #037936;
+  --af-brand-to-hover: #05655d;
+  --af-brand-ink: #5bcba1;
+  --af-brand-soft: #03332d;
   --af-on-brand: #ffffff;
-  --af-good: #34c796;
-  --af-good-soft: #0f3328;
-  --af-good-ink: #8eecc9;
+  --af-good: #68c553;
+  --af-good-soft: #1a3315;
+  --af-good-ink: #aaeb9c;
   --af-near: #f0b544;
   --af-near-soft: #382a0b;
   --af-near-ink: #f7d48b;
@@ -73,7 +81,7 @@
   --af-off-soft: #40141d;
   --af-off-ink: #ffb4bf;
   --af-shadow-tint: rgb(0 0 0 / 0.7);
-  --af-glow: rgb(106 90 230 / 0.22);
+  --af-glow: rgb(13 135 62 / 0.24);
 }
 
 :root {
@@ -537,7 +545,7 @@ af-win {
   background: var(--af-canvas);
   box-shadow:
     0 40px 80px -40px var(--af-shadow-tint),
-    0 2px 6px rgb(27 25 51 / 0.06);
+    0 2px 6px rgb(12 31 24 / 0.06);
 }
 
 af-win[data-theme="dark"] {

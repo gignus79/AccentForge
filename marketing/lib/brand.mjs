@@ -7,13 +7,19 @@ import path from "node:path";
 import { ROOT, TMP, ensureDir } from "./env.mjs";
 import { WORDMARK } from "../src/brand/wordmark.mjs";
 
+// The brand colour is a gradient: it runs from the top left corner to the bottom right one,
+// with the same stops as --af-brand-from / --af-brand-to in apps/desktop/src/index.css.
 const COLORS = {
-  brand: "#5746d9",
-  brandOnDark: "#6a5ae6",
-  ink: "#1b1933",
-  inkOnDark: "#efeefa",
+  brand: ["#0b853d", "#046d65"],
+  brandOnDark: ["#0d873e", "#027068"],
+  icon: ["#10964a", "#05635d"],
+  ink: "#0c1f18",
+  inkOnDark: "#e9f1ed",
   white: "#ffffff",
 };
+
+const gradient = (id, [from, to]) =>
+  `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
 
 // Bars as [x, top, bottom] and the accent as a line, all drawn with a 2.6 round stroke.
 const STROKE = 2.6;
@@ -52,7 +58,8 @@ const monoMark = (color) =>
   BARS.map(([x, a, b]) => capsule(x, b, x, a)).join("") +
   `${capsule(ACCENT[0], ACCENT[1], ACCENT[2], ACCENT[3])}"/>`;
 
-const colorMark = (square) => `<rect width="32" height="32" rx="9" fill="${square}"/>${strokes(COLORS.white)}`;
+const colorMark = (stops) =>
+  `<defs>${gradient("af-brand", stops)}</defs><rect width="32" height="32" rx="9" fill="url(#af-brand)"/>${strokes(COLORS.white)}`;
 
 // Lockup, as in the app navigation: mark 32, gap 10, name set at 18 with its capitals centered.
 const NAME_SIZE = 18;
@@ -80,8 +87,8 @@ const appIcon = () => {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="AccentForge">` +
     "<title>AccentForge</title><defs>" +
-    `<linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c5ce8"/><stop offset="1" stop-color="#4c3bcd"/></linearGradient>` +
-    `<filter id="shadow" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#1b1933" flood-opacity="0.28"/></filter>` +
+    gradient("body", COLORS.icon) +
+    `<filter id="shadow" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="${COLORS.ink}" flood-opacity="0.28"/></filter>` +
     "</defs>" +
     `<rect x="${ICON_PAD}" y="${ICON_PAD}" width="${ICON_BODY}" height="${ICON_BODY}" rx="${ICON_RADIUS}" fill="url(#body)" filter="url(#shadow)"/>` +
     `<g transform="translate(${ICON_PAD} ${ICON_PAD}) scale(${s})">${strokes(COLORS.white)}</g></svg>\n`

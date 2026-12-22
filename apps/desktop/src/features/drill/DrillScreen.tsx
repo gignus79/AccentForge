@@ -285,7 +285,7 @@ export function DrillScreen({ modelsReady, asrReady }: ScreenProps) {
                       aria-hidden="true"
                       className={`flex size-6 items-center justify-center rounded-full text-xs font-bold ${
                         active
-                          ? "bg-brand text-on-brand"
+                          ? "bg-brand-gradient text-on-brand"
                           : done
                             ? "bg-brand-soft text-brand-ink"
                             : "bg-sunken text-ink-2"

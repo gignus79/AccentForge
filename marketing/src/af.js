@@ -158,15 +158,20 @@
 
   /* ------------------------------------------------------------------ components */
 
+  // Each mark carries its own gradient: ids must be unique when a page shows more than one.
+  let markCount = 0;
   const markSvg = (tone) => {
+    const id = `af-mark-${(markCount += 1)}`;
     const [box, bars] =
       tone === "inverse"
         ? ["var(--af-on-brand)", "var(--af-brand)"]
         : tone === "mono"
           ? ["currentColor", "var(--af-canvas)"]
-          : ["var(--af-brand)", "var(--af-on-brand)"];
+          : [`url(#${id})`, "var(--af-on-brand)"];
     return (
-      `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="${box}"/>` +
+      `<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">` +
+      '<stop offset="0" style="stop-color:var(--af-brand-from)"/><stop offset="1" style="stop-color:var(--af-brand-to)"/>' +
+      `</linearGradient></defs><rect width="32" height="32" rx="9" fill="${box}"/>` +
       `<g fill="none" stroke="${bars}" stroke-width="2.6" stroke-linecap="round">` +
       '<path d="M7.5 18v3"/><path d="M11.75 15v9"/><path d="M16 12.5v14"/><path d="M20.25 15.5v8"/>' +
       '<path d="M24.5 18v3"/><path d="M15.6 8.4l3.4-3.2"/></g></svg>'

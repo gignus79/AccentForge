@@ -21,7 +21,7 @@ export type ButtonVariant = "primary" | "secondary" | "soft" | "ghost" | "danger
 export type ButtonSize = "sm" | "md" | "lg";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-brand text-on-brand hover:bg-brand-hover",
+  primary: "bg-brand-gradient text-on-brand hover:bg-brand-gradient-hover",
   secondary: "border border-line-strong bg-surface text-ink hover:bg-sunken",
   soft: "bg-brand-soft text-brand-ink hover:bg-sunken",
   ghost: "text-ink-2 hover:bg-sunken hover:text-ink",
@@ -403,7 +403,7 @@ export function Chip({
       aria-pressed={active}
       className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors ${
         active
-          ? "border-brand bg-brand text-on-brand"
+          ? "border-transparent bg-brand-gradient bg-origin-border text-on-brand"
           : "border-line-strong bg-surface text-ink-2 hover:bg-sunken hover:text-ink"
       } ${className}`}
       {...props}

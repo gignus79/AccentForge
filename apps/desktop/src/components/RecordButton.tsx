@@ -66,7 +66,7 @@ export function RecordButton({
         disabled={disabled || state === "busy"}
         onClick={recording ? onStop : onStart}
         className={`relative inline-flex ${s.box} items-center justify-center rounded-full text-on-brand shadow-pop transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-          recording ? "bg-danger" : "bg-brand hover:bg-brand-hover"
+          recording ? "bg-danger" : "bg-brand-gradient hover:bg-brand-gradient-hover"
         }`}
       >
         {state === "busy" ? (

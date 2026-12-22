@@ -148,7 +148,7 @@ export function ModelsSetup({ components, onStarted }: Props) {
                   className="mt-1.5 h-2 overflow-hidden rounded-full bg-brand-soft"
                 >
                   <div
-                    className={`h-full rounded-full bg-brand ${percent === null ? "w-1/3 animate-pulse" : ""}`}
+                    className={`h-full rounded-full bg-brand-gradient ${percent === null ? "w-1/3 animate-pulse" : ""}`}
                     style={percent === null ? undefined : { width: `${percent}%` }}
                   />
                 </div>

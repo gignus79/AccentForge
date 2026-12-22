@@ -1,5 +1,8 @@
-/** AccentForge mark: a voice waveform with an acute accent over its peak. */
+import { useId } from "react";
+
+/** AccentForge mark: a voice waveform with an acute accent over its peak, on the brand gradient. */
 export function BrandMark({ size = 32, className = "" }: { size?: number; className?: string }) {
+  const gradient = useId();
   return (
     <svg
       width={size}
@@ -9,7 +12,13 @@ export function BrandMark({ size = 32, className = "" }: { size?: number; classN
       focusable="false"
       className={`shrink-0 ${className}`}
     >
-      <rect width="32" height="32" rx="9" fill="var(--af-brand)" />
+      <defs>
+        <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style={{ stopColor: "var(--af-brand-from)" }} />
+          <stop offset="1" style={{ stopColor: "var(--af-brand-to)" }} />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill={`url(#${gradient})`} />
       <g fill="none" stroke="var(--af-on-brand)" strokeWidth="2.6" strokeLinecap="round">
         <path d="M7.5 18v3" />
         <path d="M11.75 15v9" />

@@ -17,9 +17,9 @@ rounded display face.
 | File | Use it for |
 | --- | --- |
 | `logo-mark.svg` | The mark on light backgrounds |
-| `logo-mark-on-dark.svg` | The mark on dark backgrounds (slightly lighter violet) |
+| `logo-mark-on-dark.svg` | The mark on dark backgrounds (the dark theme's gradient stops) |
 | `logo-mark-mono.svg` | One colour, dark ink: print, stamps, engraving. Bars are cut out |
-| `logo-mark-mono-white.svg` | One colour, white: on photos or on the brand violet |
+| `logo-mark-mono-white.svg` | One colour, white: on photos or on the brand green |
 | `logo-lockup.svg` | Mark and name on light backgrounds |
 | `logo-lockup-on-dark.svg` | Mark and name on dark backgrounds |
 | `logo-lockup-mono.svg` | Mark and name in one colour, dark ink |
@@ -41,25 +41,29 @@ Rules:
 
 ## Colour
 
-Violet is the brand; green, amber and red belong to the three outcomes of a score and are not
-used for decoration.
+The brand is a green gradient, from leaf green at the top left to deep teal at the bottom right.
+It fills the things you press or that stand for the app: primary buttons, the microphone, the
+selected chip, the mark. Amber and red belong to the outcomes of a score and are not used for
+decoration; the *bene* outcome is a lighter, yellower leaf green, and it always comes with its
+icon and label, so it is not mistaken for the brand.
 
 ### Light theme
 
 | Role | Hex | Notes |
 | --- | --- | --- |
-| Canvas (page background) | `#f4f3fb` | |
+| Canvas (page background) | `#f0f5f3` | |
 | Surface (cards) | `#ffffff` | |
-| Sunken (insets, hints) | `#ecebf7` | |
-| Line | `#d9d6ec` | Borders, dividers: decoration only |
-| Line, strong | `#8782b3` | Borders that must be seen: 3.6:1 on surface |
-| Ink | `#1b1933` | Text: 15.5:1 on canvas, 17.0:1 on surface |
-| Ink, secondary | `#4f4c75` | 7.3:1 on canvas |
-| Ink, tertiary | `#66638c` | Small labels: 5.1:1 on canvas, 4.8:1 on sunken |
-| Brand | `#5746d9` | Buttons, the mark: white on it is 6.4:1 |
-| Brand ink | `#4636c0` | Violet text: 7.5:1 on canvas, 6.9:1 on brand soft |
-| Brand soft | `#ebe8fd` | Violet tint for chips and selected items |
-| Good | `#12805c` / soft `#ddf5ea` / ink `#0b5c41` | Ink on soft 7.0:1 |
+| Sunken (insets, hints) | `#e6eeea` | |
+| Line | `#cddbd5` | Borders, dividers: decoration only |
+| Line, strong | `#6c8e81` | Borders that must be seen: 3.6:1 on surface |
+| Ink | `#0c1f18` | Text: 15.6:1 on canvas, 17.1:1 on surface |
+| Ink, secondary | `#39564b` | 7.3:1 on canvas |
+| Ink, tertiary | `#516e62` | Small labels: 5.1:1 on canvas, 4.7:1 on sunken |
+| Brand gradient | `#0b853d` → `#046d65` | At 135°. Buttons, the microphone, the mark: white on it is 4.7:1 at the lightest corner, 6.2:1 at the darkest |
+| Brand (flat) | `#00785b` | Where a gradient cannot be drawn: chart lines, focus rings, fallback. White on it is 5.5:1 |
+| Brand ink | `#055947` | Green text: 7.5:1 on canvas, 6.9:1 on brand soft |
+| Brand soft | `#d2f1eb` | Green tint for chips and selected items |
+| Good | `#3c7f2d` / soft `#e2f5dd` / ink `#2c5b21` | Ink on soft 7.0:1 |
 | Near | `#b86e00` / soft `#fdefd3` / ink `#7a4700` | Ink on soft 6.8:1 |
 | Off | `#c52f47` / soft `#fde3e7` / ink `#96152b` | Ink on soft 7.1:1 |
 
@@ -67,20 +71,24 @@ used for decoration.
 
 | Role | Hex | Notes |
 | --- | --- | --- |
-| Canvas | `#0f0e1c` | |
-| Surface | `#191830` | |
-| Sunken | `#232141` | |
-| Line | `#33315a` | |
-| Line, strong | `#6f6ba8` | 3.6:1 on surface |
-| Ink | `#efeefa` | 16.6:1 on canvas |
-| Ink, secondary | `#bdbadb` | 10.2:1 on canvas |
-| Ink, tertiary | `#9c99c2` | 7.1:1 on canvas |
-| Brand | `#6a5ae6` | Fills only: white on it is 5.0:1; as text on canvas it is 3.8:1, too low |
-| Brand ink | `#b6adff` | Violet text: 9.5:1 on canvas |
-| Brand soft | `#2a2758` | |
-| Good | `#34c796` / soft `#0f3328` / ink `#8eecc9` | Ink on soft 9.8:1 |
+| Canvas | `#08120e` | |
+| Surface | `#0c1f18` | |
+| Sunken | `#112a21` | |
+| Line | `#1c3c30` | |
+| Line, strong | `#4e7a69` | 3.5:1 on surface |
+| Ink | `#e9f1ed` | 16.6:1 on canvas |
+| Ink, secondary | `#acc2b9` | 10.1:1 on canvas |
+| Ink, tertiary | `#87a498` | 7.1:1 on canvas |
+| Brand gradient | `#0d873e` → `#027068` | At 135°. Fills only: white on it is 4.6:1 at the lightest corner, 6.0:1 at the darkest |
+| Brand (flat) | `#067b5d` | Fills only: white on it is 5.3:1; as text on canvas it is 3.6:1, too low |
+| Brand ink | `#5bcba1` | Green text: 9.5:1 on canvas |
+| Brand soft | `#03332d` | |
+| Good | `#68c553` / soft `#1a3315` / ink `#aaeb9c` | Ink on soft 9.9:1 |
 | Near | `#f0b544` / soft `#382a0b` / ink `#f7d48b` | Ink on soft 9.8:1 |
 | Off | `#ff7d90` / soft `#40141d` / ink `#ffb4bf` | Ink on soft 9.4:1 |
+
+The app icon uses a slightly brighter pair, `#10964a` → `#05635d`, so that it holds its own in
+the Dock; the white bars on it are a drawing, not text (3.8:1 at the lightest corner).
 
 Contrast figures are WCAG 2 ratios computed from the hex values above.
 
@@ -90,7 +98,7 @@ Notes:
   `#b86e00` on white is 4.0:1, enough for icons and large text only.
 - An outcome is never shown by colour alone. Each one has its own icon, its own label and, on
   words, its own underline: none for *bene*, dashed for *quasi*, wavy for *da rivedere*.
-- Backgrounds are plain. The only decoration is a soft violet glow in two corners.
+- Backgrounds are plain. The only decoration is a soft green glow in two corners.
 
 ## Typography
 
@@ -109,7 +117,7 @@ sans for text, and keep the logo files as they are.
 ## Shape
 
 - Corner radii: 12 px for controls, 20 px for cards, 28 px for the main panel.
-- Cards: white surface, a 1 px line, one soft shadow tinted violet.
+- Cards: white surface, a 1 px line, one soft shadow tinted green.
 - Icons: 24 px grid, drawn with a round 1.9 px stroke, no fill.
 
 ## Tone of voice
