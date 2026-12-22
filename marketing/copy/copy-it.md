@@ -28,7 +28,7 @@ La pronuncia è valutata da un motore che gira sul tuo Mac: le registrazioni non
 - **Conversazioni a voce.** Un colloquio, una riunione, un viaggio o una situazione descritta da te, con le correzioni a ogni turno.
 - **Progressi e recupero.** L’andamento nel tempo, i suoni più deboli e una sessione di allenamento costruita su quelli.
 - **La voce resta sul Mac.** La pronuncia è valutata in locale; a Claude arriva solo testo, per le spiegazioni.
-- **Americano o britannico, per tutti.** Scegli l’accento. L’app si usa da tastiera e con gli screen reader, in tema chiaro o scuro.
+- **Americano o britannico, per tutti.** Scegli l’accento. L’app si usa da tastiera, ha i comandi etichettati per gli screen reader e un tema chiaro e uno scuro.
 
 ## Tre didascalie per i social
 

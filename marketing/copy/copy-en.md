@@ -30,7 +30,7 @@ Pronunciation is judged by a scorer that runs on your Mac: recordings never leav
 - **Spoken conversations.** A job interview, a meeting, a trip or a situation you describe, with corrections at every turn.
 - **Progress and recovery.** The trend over time, your weakest sounds and a practice session built on them.
 - **Your voice stays on your Mac.** Pronunciation is scored locally; Claude only receives text, for the explanations.
-- **American or British, for everyone.** Choose your accent. The app works from the keyboard and with screen readers, in a light or dark theme.
+- **American or British, for everyone.** Choose your accent. The app works from the keyboard, its controls are labelled for screen readers, and it has a light and a dark theme.
 
 ## Three social captions
 
