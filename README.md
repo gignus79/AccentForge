@@ -9,6 +9,8 @@ ogni suono sul tuo computer, ti dice quali sistemare per primi e come, e ti fa r
 
 ![AccentForge: the drill screen after an attempt](marketing/static/hero-en.png)
 
+Project page, in Italian: <https://giorgiolovecchio.com/progetti-ai/accentforge>
+
 ## What it does
 
 - **Drill.** Listen to a model voice, record yourself, get a score per word and per sound. The
