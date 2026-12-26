@@ -9,10 +9,29 @@ export const ENGINE = {
 export const AUDIO = {
   targetSampleRate: 16_000, // PRD §3.1: WAV PCM 16 kHz mono 16-bit
   autoStopSilenceMs: 1_500, // PRD §5.2: stop after 1.5 s of silence
-  silenceDbfs: -45, // a chunk quieter than this (RMS) counts as silence
-  minSpeechMs: 250, // auto-stop only once some speech was heard
+  minSpeechMs: 180, // auto-stop only once some speech was heard (three chunks: a short word)
   maxRecordSeconds: 15, // engine scoring.toml [audio] max_seconds_drill
-  meterFloorDbfs: -60, // level meters show nothing below this
+  // Speech is judged against the room's own background, never against a fixed level: the Mac's
+  // input volume and the noise of the room must not change the outcome (src/audio/wav.ts).
+  voice: {
+    marginDb: 12, // a chunk this far above the background is speech…
+    holdDb: 6, // …with the chunks next to it that stay this far above the background…
+    minSpeechDbfs: -70, // …unless it is quieter than this
+    floorPercentile: 0.1, // background = level of the quietest tenth of the chunks
+    deadDbfs: -90, // below this a chunk carries no signal at all
+    audibleDbfs: -40, // a chunk this loud was heard, whatever the background
+    burstMs: 150, // a stretch of sound shorter than this (two chunks) is a click, not a voice
+  },
+  minHeardMs: 120, // less speech than this: nobody spoke, the recording is not sent to the engine
+  minJudgedMs: 500, // shorter recordings go to the engine, which rejects them (app.toml min_seconds)
+  noSignalMs: 2_000, // a microphone that delivers nothing for this long ends the recording
+  // Quiet recordings are amplified before they reach the engine, which rejects a peak below
+  // app.toml [drill] min_peak_dbfs.
+  normalizePeak: 0.7,
+  maxGainDb: 70,
+  lowInputPeakDbfs: -30, // a voice that peaks below this: suggest raising the input volume
+  meterFloorDbfs: -60, // meters show the level above the background on a scale this wide
+  testSeconds: 8, // length of the microphone test in the settings
   timerTickMs: 200, // refresh of the recording timer
 } as const;
 
@@ -49,6 +68,13 @@ export const PROGRESS = {
   soundsShown: 6, // weakest sounds listed before "show all"
 } as const;
 
+/** Home screen. */
+export const HOME = {
+  days: 30, // period of its figures; engine app.toml [analytics] default_days
+  soundsShown: 3, // weakest sounds listed
+  attemptsShown: 4, // most recent attempts listed
+} as const;
+
 /** Trend charts (src/components/TrendChart.tsx). Lengths in CSS pixels. */
 export const CHART = {
   height: { md: 232, sm: 148 },
@@ -65,6 +91,7 @@ export const MODELS = {
 
 export const UI = {
   themeStorageKey: "accentforge.theme",
+  micStorageKey: "accentforge.microphone", // the input chosen in the settings: { deviceId, label }
   toastMs: 4_000, // how long a visible status message stays on screen
   wordAttemptsShown: 6, // recent scores listed while practising a single word
   minimalPairsShown: 3, // pairs of a sound card listed before the rest

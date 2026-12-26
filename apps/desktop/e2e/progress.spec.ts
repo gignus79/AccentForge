@@ -158,19 +158,7 @@ test("a long history loads a page at a time", async ({ page, mock }) => {
 });
 
 test("with no attempts yet the screen says how to start", async ({ page, mock }) => {
-  const filled = mock.state.weaknesses;
-  mock.state.weaknesses = (days) => {
-    const w = filled(days);
-    return {
-      ...w,
-      overview: { ...w.overview, attempts: 0, drill_attempts: 0, conversation_turns: 0, practice_days: 0, streak_days: 0, mean_score: null, best_score: null },
-      sounds: [],
-      insertions: [],
-      score_trend: [],
-      fluency_trend: [],
-      grammar: [],
-    };
-  };
+  mock.withoutPractice();
   await mock.open(page, "progressi");
   await expect(page.getByRole("heading", { name: "Nessun tentativo negli ultimi 30 giorni" })).toBeVisible();
   await expect(page.getByText("Ancora nessun tentativo.")).toBeVisible();

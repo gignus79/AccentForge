@@ -47,30 +47,137 @@ export function rmsDbfs(chunk: Float32Array): number {
   return 10 * Math.log10(sum / chunk.length);
 }
 
+/** Level of the loudest sample in dBFS (-Infinity for digital silence). */
+export function peakDbfs(samples: Float32Array): number {
+  let peak = 0;
+  for (const x of samples) peak = Math.max(peak, Math.abs(x));
+  return peak > 0 ? 20 * Math.log10(peak) : -Infinity;
+}
+
 /**
- * Decides when to stop a hands-free recording: after `silenceMs` of silence that follows at
- * least `minSpeechMs` of speech (PRD §5.2).
+ * Amplifies a quiet recording until its loudest sample reaches `targetPeak`, by at most
+ * `maxGainDb`. A recording that is already that loud, or silent, is returned as it is: a low
+ * input volume on the Mac must not decide whether the engine can hear the user.
  */
-export class SilenceDetector {
-  private speechMs = 0;
-  private silenceMs = 0;
+export function normalizePeak(samples: Float32Array, targetPeak: number, maxGainDb: number): Float32Array {
+  let peak = 0;
+  for (const x of samples) peak = Math.max(peak, Math.abs(x));
+  if (peak === 0 || peak >= targetPeak) return samples;
+  const gain = Math.min(targetPeak / peak, 10 ** (maxGainDb / 20));
+  return samples.map((x) => x * gain);
+}
 
-  constructor(
-    private readonly thresholdDbfs: number,
-    private readonly silenceMs_: number,
-    private readonly minSpeechMs: number,
-  ) {}
+export interface VoiceActivityOptions {
+  /** A chunk this many dB above the background is speech… */
+  marginDb: number;
+  /** …and so are the chunks next to it that stay this many dB above the background… */
+  holdDb: number;
+  /** …but never one that is quieter than this. */
+  minSpeechDbfs: number;
+  /** The background is the level of this share (0–1) of the quietest chunks. */
+  floorPercentile: number;
+  /** Below this a chunk carries no signal at all (digital silence). */
+  deadDbfs: number;
+  /** A chunk at least this loud was heard, whatever the background. */
+  audibleDbfs: number;
+  /** A stretch of sound shorter than this is a click or a knock, not a voice. */
+  burstMs: number;
+}
 
-  /** Feeds one chunk; returns true when the recording should stop. */
-  push(chunk: Float32Array, sampleRate: number): boolean {
+export interface VoiceActivityStats {
+  /** Level of the background (room noise), in dBFS. */
+  floorDbfs: number;
+  /** Speech heard so far, measured against the background; short bursts are left out. */
+  speechMs: number;
+  /** Silence since the last speech. */
+  trailingSilenceMs: number;
+  /** Sound loud enough to be heard on its own, whatever the background. */
+  audibleMs: number;
+}
+
+/**
+ * Tells speech from background in a recording, chunk by chunk (PRD §5.2: a hands-free recording
+ * stops after a silence that follows speech).
+ *
+ * Nothing here assumes an input level. The background is estimated from the recording itself
+ * (its quietest chunks) and speech is what rises above it, so a microphone with a low input
+ * volume and a noisy room are both handled. Each call looks at the whole recording again: a
+ * background estimate that improves with time also corrects what was decided earlier.
+ */
+export class VoiceActivity {
+  private readonly levels: number[] = [];
+  private readonly durations: number[] = [];
+  private live = false;
+  private elapsed = 0;
+
+  constructor(private readonly options: VoiceActivityOptions) {}
+
+  push(chunk: Float32Array, sampleRate: number): void {
     const ms = (chunk.length / sampleRate) * 1000;
-    if (rmsDbfs(chunk) >= this.thresholdDbfs) {
-      this.speechMs += ms;
-      this.silenceMs = 0;
-    } else {
-      this.silenceMs += ms;
-    }
-    return this.speechMs >= this.minSpeechMs && this.silenceMs >= this.silenceMs_;
+    const level = rmsDbfs(chunk);
+    this.elapsed += ms;
+    if (level > this.options.deadDbfs) this.live = true;
+    // Before the first signal the microphone is not delivering yet: neither speech nor background.
+    if (!this.live) return;
+    this.levels.push(Math.max(level, this.options.deadDbfs));
+    this.durations.push(ms);
+  }
+
+  /** False while every chunk so far was digital silence: a muted or disconnected input. */
+  get hasSignal(): boolean {
+    return this.live;
+  }
+
+  /** Length of everything pushed so far. */
+  get totalMs(): number {
+    return this.elapsed;
+  }
+
+  stats(): VoiceActivityStats {
+    const { marginDb, holdDb, minSpeechDbfs, floorPercentile, deadDbfs, audibleDbfs } = this.options;
+    const sorted = [...this.levels].sort((a, b) => a - b);
+    const floorDbfs = sorted[Math.floor(floorPercentile * (sorted.length - 1))] ?? deadDbfs;
+    const threshold = Math.max(floorDbfs + marginDb, minSpeechDbfs);
+    // A weak voice hovers around any single threshold: it starts where it is clearly above the
+    // background, and is followed through its softer parts.
+    const follow = Math.max(floorDbfs + holdDb, minSpeechDbfs);
+    const speech = this.lasting(follow, threshold);
+    const audible = this.lasting(audibleDbfs, audibleDbfs);
+    return { floorDbfs, speechMs: speech.totalMs, trailingSilenceMs: speech.sinceMs, audibleMs: audible.totalMs };
+  }
+
+  /**
+   * Adds up the stretches of chunks at `follow` dBFS or more that reach `start` at least once,
+   * and the time since the last of them. A stretch shorter than `burstMs` is left out and counts
+   * as silence: a voice lasts, the click of the trackpad or of a key does not.
+   */
+  private lasting(follow: number, start: number): { totalMs: number; sinceMs: number } {
+    let totalMs = 0;
+    let sinceMs = 0;
+    let run = 0;
+    let started = false;
+    const close = () => {
+      if (started && run >= this.options.burstMs) {
+        totalMs += run;
+        sinceMs = 0;
+      } else {
+        sinceMs += run;
+      }
+      run = 0;
+      started = false;
+    };
+    this.levels.forEach((level, i) => {
+      const ms = this.durations[i] ?? 0;
+      if (level >= follow) {
+        run += ms;
+        started ||= level >= start;
+      } else {
+        close();
+        sinceMs += ms;
+      }
+    });
+    close();
+    return { totalMs, sinceMs };
   }
 }
 

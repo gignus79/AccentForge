@@ -42,7 +42,13 @@ test.describe("screenshots", () => {
         mock.freeConversations = true;
         mock.seedHistory();
 
-        await mock.open(page);
+        await mock.open(page, "home");
+        await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+        await expect(page.getByRole("slider", { name: /^Punteggio medio per giorno/ })).toBeVisible();
+        await expect(page.getByRole("region", { name: "Ultimi tentativi" }).getByRole("listitem").first()).toBeVisible();
+        await shot(page, `home-${tag}`);
+
+        await page.getByRole("navigation", { name: "Sezioni" }).getByRole("link", { name: "Allenamento" }).click();
         await expect(page.getByRole("heading", { level: 1, name: "Allenamento" })).toBeVisible();
         await shot(page, `drill-idle-${tag}`);
 

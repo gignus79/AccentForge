@@ -25,7 +25,7 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   secondary: "border border-line-strong bg-surface text-ink hover:bg-sunken",
   soft: "bg-brand-soft text-brand-ink hover:bg-sunken",
   ghost: "text-ink-2 hover:bg-sunken hover:text-ink",
-  danger: "bg-danger text-on-brand hover:opacity-90",
+  danger: "bg-danger text-on-brand hover:bg-danger-hover",
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {

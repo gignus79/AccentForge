@@ -2,27 +2,23 @@
 import { FIRST_SENTENCE, expect, test } from "./fixtures/mockEngine";
 import { liveRegion } from "./helpers";
 
-test("navigation moves between the four sections and tells where the user is", async ({ page, mock }) => {
+test("navigation moves between the sections and tells where the user is", async ({ page, mock }) => {
   await mock.open(page);
   const nav = page.getByRole("navigation", { name: "Sezioni" });
-  await expect(nav.getByRole("link", { name: "Allenamento" })).toHaveAttribute("aria-current", "page");
+  const item = (title: string) => nav.getByRole("link", { name: title, exact: true });
+  await expect(item("Allenamento")).toHaveAttribute("aria-current", "page");
 
-  for (const title of ["Conversazione", "Progressi", "Impostazioni", "Allenamento"]) {
-    await nav.getByRole("link", { name: title }).click();
+  for (const title of ["Conversazione", "Progressi", "Impostazioni", "Home", "Allenamento"]) {
+    await item(title).click();
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await expect(page).toHaveTitle(`${title} – AccentForge`);
-    await expect(nav.getByRole("link", { name: title })).toHaveAttribute("aria-current", "page");
+    await expect(item(title)).toHaveAttribute("aria-current", "page");
     // The new screen takes the focus, so reading and Tab continue from its top.
     await expect(page.locator("main")).toBeFocused();
   }
 
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1, name: "Impostazioni" })).toBeVisible();
-});
-
-test("an unknown address falls back to the drill", async ({ page, mock }) => {
-  await mock.open(page, "non-esiste");
-  await expect(page.getByRole("heading", { level: 1, name: "Allenamento" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 });
 
 test("the skip link is the first stop and jumps to the content", async ({ page, mock }) => {

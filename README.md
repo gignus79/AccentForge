@@ -55,9 +55,11 @@ sistemare per primi e come, e ti fa riprovare subito.
 
 | | In breve | Nel dettaglio |
 | --- | --- | --- |
+| 🏠 | **Home** | La schermata da cui si parte, e a cui riporta il logo: i giorni di fila, la media del periodo, l'andamento, i tre suoni da rifinire con un tasto per allenarli subito, gli ultimi tentativi e un controllo di che cosa è pronto (chiave di Claude, microfono, modelli). |
 | 🎯 | **Allenamento** | Ascolti una voce modello, registri la tua, ricevi un punteggio per ogni parola e per ogni suono. Gli errori che contano di più vengono prima ("atteso /θ/, rilevato /t/"), ciascuno con un consiglio su come muovere la bocca scritto per chi parla italiano, le coppie minime per esercitarsi e la ripetizione della singola parola. Le frasi arrivano da una raccolta divisa per suono, da un tuo testo o da Claude. |
 | 💬 | **Conversazione** | Parli con un interlocutore che ti risponde a voce: colloquio di lavoro, riunione, viaggio, ristorante, due chiacchiere, oppure uno scenario che descrivi tu. Ogni tuo turno riceve un punteggio di pronuncia e una revisione di grammatica e naturalezza. Alla fine trovi un riepilogo e una serie di frasi costruita sui tuoi suoni deboli. |
 | 📈 | **Progressi** | L'andamento di punteggio e scioltezza, i suoni più deboli con quello che di solito dici al loro posto, lo storico completo con le tue registrazioni e le sessioni di recupero mirate su quei suoni. |
+| 🎙️ | **Microfono** | Premi una volta e parli: la registrazione si ferma da sola quando smetti. La voce viene riconosciuta rispetto al rumore della stanza e portata a un livello normale prima del punteggio, quindi funziona anche con il volume d'ingresso del Mac basso. Nelle Impostazioni scegli l'ingresso (microfono interno, USB, scheda audio) e lo provi, con livello e riascolto. |
 | 📖 | **Guida ai suoni** | Una scheda, consultabile senza rete, per ogni suono inglese difficile per un italiano: come si articola, con che cosa lo si confonde, le parole per provarlo. |
 
 <div align="center">
@@ -141,6 +143,8 @@ Al primo avvio l'app installa da sé l'ambiente del motore in
 modelli mostrando l'avanzamento. Dagli avvii successivi resta solo il caricamento dei modelli.
 
 Per usare Claude apri **Impostazioni**, incolla la tua chiave API Anthropic, salvala e premi *Verifica*.
+Finché la chiave manca l'app lo ricorda con un avviso in alto: punteggi e colori funzionano lo stesso.
+Sempre nelle **Impostazioni**, alla voce *Microfono*, scegli l'ingresso audio e provalo.
 
 L'app non è firmata né autenticata da Apple, e il pacchetto contiene i sorgenti del motore, non
 Python: per questo `uv` e `espeak-ng` devono essere installati sul Mac.
@@ -189,12 +193,12 @@ deve aumentare `scorer_version` e lasciare verdi i test sulle registrazioni di r
 | Livello | Che cosa esercita | Test |
 | --- | --- | ---: |
 | Motore | G2P, scorer, registrazioni di riferimento, API, conversazione, chiamate a Claude con trasporto finto | 168 |
-| Logica dell'interfaccia | Funzioni pure: testi, grafici, percorsi, tema, stato della conversazione | 90 |
-| Interfaccia nel browser | Ogni schermata e ogni stato in Chromium e WebKit, su un motore simulato | 378 |
-| Catena reale | Interfaccia, motore e modelli veri, una voce sintetica al posto del microfono | 5 |
+| Logica dell'interfaccia | Funzioni pure: testi, grafici, percorsi, tema, stato della conversazione, riconoscimento della voce e livello audio | 106 |
+| Interfaccia nel browser | Ogni schermata e ogni stato in Chromium e WebKit, su un motore simulato | 510 |
+| Catena reale | Interfaccia, motore e modelli veri, una voce sintetica al posto del microfono, anche 40 dB più bassa | 7 |
 | Finestra Rust | Scelta del motore, comando `uv`, primo avvio, messaggi di errore | 13 |
 
-Accessibilità, controllata in automatico su 18 stati dell'interfaccia: regole axe in tema chiaro e
+Accessibilità, controllata in automatico su 24 stati dell'interfaccia: regole axe in tema chiaro e
 scuro (i criteri WCAG 2.2 A e AA che una macchina può verificare), bersagli di almeno 24 px, nessuno
 scorrimento orizzontale a 320, 390, 820 e 1280 px. In più: un giro completo di correzione da sola
 tastiera, focus sempre visibile, zoom al 200% sul risultato dell'allenamento, movimento ridotto. Lo

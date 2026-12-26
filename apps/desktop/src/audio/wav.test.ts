@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SilenceDetector, concatChunks, encodeWav, rmsDbfs, sliceMs } from "./wav";
+import { VoiceActivity, concatChunks, encodeWav, normalizePeak, peakDbfs, rmsDbfs, sliceMs } from "./wav";
 
 describe("encodeWav", () => {
   it("writes a 16-bit mono PCM header and clamped samples", () => {
@@ -38,25 +38,130 @@ describe("levels and chunks", () => {
   });
 });
 
-describe("SilenceDetector", () => {
-  const sr = 1000;
-  const loud = new Float32Array(100).fill(0.5); // 100 ms, about -6 dBFS
-  const quiet = new Float32Array(100).fill(0.001); // 100 ms, -60 dBFS
-
-  it("never stops before any speech", () => {
-    const d = new SilenceDetector(-45, 300, 200);
-    for (let i = 0; i < 20; i++) expect(d.push(quiet, sr)).toBe(false);
+describe("gain", () => {
+  it("measures the loudest sample", () => {
+    expect(peakDbfs(new Float32Array([0.01, -0.1, 0.05]))).toBeCloseTo(-20);
+    expect(peakDbfs(new Float32Array([0, 0]))).toBe(-Infinity);
   });
 
-  it("stops after enough silence following speech, and speech resets it", () => {
-    const d = new SilenceDetector(-45, 300, 200);
-    d.push(loud, sr);
-    d.push(loud, sr);
-    expect(d.push(quiet, sr)).toBe(false);
-    expect(d.push(quiet, sr)).toBe(false);
-    d.push(loud, sr); // still talking
-    expect(d.push(quiet, sr)).toBe(false);
-    expect(d.push(quiet, sr)).toBe(false);
-    expect(d.push(quiet, sr)).toBe(true);
+  it("amplifies a quiet recording up to the target", () => {
+    const out = normalizePeak(new Float32Array([0.001, -0.002, 0.0005]), 0.5, 80);
+    expect(Array.from(out).map((x) => Number(x.toFixed(4)))).toEqual([0.25, -0.5, 0.125]);
+  });
+
+  it("stops at the largest gain allowed", () => {
+    const out = normalizePeak(new Float32Array([0.001]), 0.5, 20); // +20 dB = ×10
+    expect(out[0]).toBeCloseTo(0.01);
+  });
+
+  it("leaves loud and silent recordings alone", () => {
+    const loud = new Float32Array([0.9, -0.2]);
+    const silent = new Float32Array([0, 0]);
+    expect(normalizePeak(loud, 0.5, 80)).toBe(loud);
+    expect(normalizePeak(silent, 0.5, 80)).toBe(silent);
+  });
+});
+
+describe("VoiceActivity", () => {
+  const sr = 1000;
+  const options = {
+    marginDb: 12,
+    holdDb: 6,
+    minSpeechDbfs: -70,
+    floorPercentile: 0.1,
+    deadDbfs: -90,
+    audibleDbfs: -40,
+    burstMs: 150,
+  };
+  /** 100 ms at a constant level. */
+  const at = (dbfs: number) => new Float32Array(100).fill(10 ** (dbfs / 20));
+  const zeros = new Float32Array(100);
+  const feed = (levels: readonly (number | null)[]) => {
+    const activity = new VoiceActivity(options);
+    for (const level of levels) activity.push(level === null ? zeros : at(level), sr);
+    return activity;
+  };
+  const times = <T,>(n: number, x: T): T[] => Array.from({ length: n }, () => x);
+
+  it("hears no speech in a steady background, loud or quiet", () => {
+    for (const room of [-80, -55, -30]) {
+      expect(feed(times(30, room)).stats().speechMs).toBe(0);
+    }
+  });
+
+  it("hears speech at a normal input level and the silence after it", () => {
+    const s = feed([...times(3, -60), ...times(8, -20), ...times(5, -60)]).stats();
+    expect(s.floorDbfs).toBeCloseTo(-60);
+    expect(s.speechMs).toBe(800);
+    expect(s.trailingSilenceMs).toBe(500);
+  });
+
+  it("hears the same speech when the input volume is very low", () => {
+    // Everything 30 dB down: what a fixed -45 dBFS threshold calls silence.
+    const s = feed([...times(3, -85), ...times(8, -50), ...times(5, -85)]).stats();
+    expect(s.speechMs).toBe(800);
+    expect(s.trailingSilenceMs).toBe(500);
+    expect(s.audibleMs).toBe(0);
+  });
+
+  it("does not take a loud room for speech", () => {
+    // Room at -38 dBFS: louder than a fixed threshold, so the old detector never stopped.
+    const s = feed([...times(3, -38), ...times(8, -12), ...times(6, -38)]).stats();
+    expect(s.speechMs).toBe(800);
+    expect(s.trailingSilenceMs).toBe(600);
+  });
+
+  it("is not thrown by one odd chunk quieter than the room", () => {
+    const s = feed([-88, ...times(12, -55), ...times(6, -20), ...times(4, -55)]).stats();
+    expect(s.floorDbfs).toBeCloseTo(-55);
+    expect(s.speechMs).toBe(600);
+    expect(s.trailingSilenceMs).toBe(400);
+  });
+
+  it("ignores the silence before the microphone starts delivering", () => {
+    const activity = feed([null, null, ...times(4, -60), ...times(5, -25), ...times(3, -60)]);
+    expect(activity.totalMs).toBe(1400);
+    expect(activity.stats()).toMatchObject({ speechMs: 500, trailingSilenceMs: 300 });
+  });
+
+  it("counts digital silence after a clean signal as silence", () => {
+    const s = feed([...times(10, -10), ...times(4, null)]).stats();
+    expect(s.speechMs).toBe(1000);
+    expect(s.trailingSilenceMs).toBe(400);
+    expect(s.audibleMs).toBe(1000);
+  });
+
+  it("reports an input that sends nothing", () => {
+    const dead = feed(times(25, null));
+    expect(dead.hasSignal).toBe(false);
+    expect(dead.totalMs).toBe(2500);
+    expect(dead.stats()).toMatchObject({ speechMs: 0, audibleMs: 0 });
+    expect(feed([null, -60]).hasSignal).toBe(true);
+  });
+
+  it("tells the clicks of the trackpad or of a key from a voice: they do not last", () => {
+    // A click when the recording starts and one when it is stopped, in a quiet room.
+    const clicks = feed([-20, ...times(12, -60), -20, -60]).stats();
+    expect(clicks).toMatchObject({ speechMs: 0, audibleMs: 0, trailingSilenceMs: 1500 });
+    // A short word between the same two clicks: only the word counts, and the silence runs from it.
+    const word = feed([-20, ...times(5, -60), ...times(3, -25), ...times(5, -60), -20]).stats();
+    expect(word).toMatchObject({ speechMs: 300, audibleMs: 300, trailingSilenceMs: 600 });
+  });
+
+  it("follows a weak voice through its softer parts", () => {
+    // Background -75: speech starts at -63 and is followed down to -69.
+    const s = feed([...times(4, -75), -62, -66, -68, -61, -75, -75, -67, -60, -66, ...times(3, -75)]).stats();
+    expect(s.speechMs).toBe(700);
+    expect(s.trailingSilenceMs).toBe(300);
+  });
+
+  it("does not take a slightly louder background for a voice", () => {
+    // 8 dB above the background, never clearly above it: the room, not somebody speaking.
+    expect(feed([...times(4, -75), ...times(5, -67), ...times(4, -75)]).stats().speechMs).toBe(0);
+  });
+
+  it("never calls sound below the minimum speech", () => {
+    // 15 dB above a nearly silent background, but still far too quiet to be a voice.
+    expect(feed([...times(5, -89), ...times(5, -74), ...times(5, -89)]).stats().speechMs).toBe(0);
   });
 });

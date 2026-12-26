@@ -14,6 +14,21 @@ type Step = (page: Page, mock: MockEngine) => Promise<void>;
 
 /** Every state worth checking, each reached from a fresh page. */
 const STATES: readonly (readonly [string, Step])[] = [
+  ["home, nothing yet", async (page, mock) => {
+    mock.withoutPractice();
+    await mock.open(page, "home");
+    await expect(page.getByRole("heading", { name: "Inizia dalla prima frase" })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Chiave API mancante" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Tutto pronto?" })).toContainText("Da fare");
+  }],
+  ["home, with a history", async (page, mock) => {
+    mock.state.hasApiKey = true;
+    mock.seedHistory();
+    await mock.open(page, "home");
+    await expect(page.getByRole("slider", { name: /^Punteggio medio per giorno/ })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Ultimi tentativi" }).getByRole("listitem").first()).toBeVisible();
+    await expect(page.getByRole("region", { name: "Tutto pronto?" })).toContainText("A posto");
+  }],
   ["drill, ready to record", async (page, mock) => {
     await mock.open(page);
     await expect(page.getByRole("button", { name: "Registra", exact: true })).toBeEnabled();
@@ -46,6 +61,14 @@ const STATES: readonly (readonly [string, Step])[] = [
     await page.getByRole("button", { name: "Registra", exact: true }).click();
     await page.getByRole("button", { name: "Ferma la registrazione" }).click();
     await expect(page.getByText(/Non ti ho sentito/)).toBeVisible();
+  }],
+  ["drill, nobody spoke", async (page, mock) => {
+    await mock.useMicrophone(page, { speechMs: 0, voice: 0, room: 0.001 });
+    await mock.open(page);
+    await page.getByRole("button", { name: "Registra", exact: true }).click();
+    await page.waitForTimeout(700);
+    await page.getByRole("button", { name: "Ferma la registrazione" }).click();
+    await expect(page.getByText(/Non ti ho sentito: parla più vicino al microfono/)).toBeVisible();
   }],
   ["sentence picker", async (page, mock) => {
     mock.state.hasApiKey = true;
@@ -122,19 +145,7 @@ const STATES: readonly (readonly [string, Step])[] = [
     await expect(page.getByRole("dialog", { name: "Tentativo" }).getByRole("list", { name: "Parole del tentativo" })).toBeVisible();
   }],
   ["progress, nothing yet", async (page, mock) => {
-    const filled = mock.state.weaknesses;
-    mock.state.weaknesses = (days) => {
-      const w = filled(days);
-      return {
-        ...w,
-        overview: { ...w.overview, attempts: 0, drill_attempts: 0, conversation_turns: 0, practice_days: 0, streak_days: 0, mean_score: null, best_score: null },
-        sounds: [],
-        insertions: [],
-        score_trend: [],
-        fluency_trend: [],
-        grammar: [],
-      };
-    };
+    mock.withoutPractice();
     await mock.open(page, "progressi");
     await expect(page.getByRole("heading", { name: /^Nessun tentativo/ })).toBeVisible();
   }],
@@ -142,6 +153,36 @@ const STATES: readonly (readonly [string, Step])[] = [
     await mock.open(page, "impostazioni");
     await expect(page.getByLabel("Accento")).toBeVisible();
     await page.getByRole("button", { name: "Elimina tutte le registrazioni" }).click();
+  }],
+  ["settings, microphone chosen and tested", async (page, mock) => {
+    await mock.useMicrophone(page, {
+      speechMs: 600,
+      devices: [
+        { deviceId: "built-in", label: "Microfono MacBook Pro" },
+        { deviceId: "usb-1", label: "Scarlett 2i2 USB" },
+      ],
+    });
+    await mock.open(page, "impostazioni");
+    await page.getByLabel("Ingresso audio").selectOption({ label: "Scarlett 2i2 USB" });
+    await page.getByRole("button", { name: "Prova il microfono" }).click();
+    await expect(page.getByText(/^Ti sento bene\./)).toBeVisible({ timeout: 12_000 });
+    await expect(page.getByRole("button", { name: "Riascolta la prova" })).toBeVisible();
+  }],
+  ["settings, microphone test running", async (page, mock) => {
+    await mock.useMicrophone(page, { speechMs: 20_000 });
+    await mock.open(page, "impostazioni");
+    await page.getByRole("button", { name: "Prova il microfono" }).click();
+    const stop = page.getByRole("button", { name: "Ferma la prova" });
+    await expect(stop).toBeVisible();
+    await expect(page.getByText("Di' una frase qualsiasi")).toBeVisible();
+    // The button turns from white to red: judge its colours once the change is over.
+    await stop.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  }],
+  ["settings, weak microphone", async (page, mock) => {
+    await mock.useMicrophone(page, { speechMs: 900, voice: 0.004, room: 0.0002 });
+    await mock.open(page, "impostazioni");
+    await page.getByRole("button", { name: "Prova il microfono" }).click();
+    await expect(page.getByText(/^Ti sento, ma il segnale è debole/)).toBeVisible({ timeout: 12_000 });
   }],
   ["engine not running", async (page) => {
     await page.goto("/");
@@ -263,7 +304,7 @@ test.describe("keyboard only", () => {
       reached.push(name);
     }
     expect(reached[0]).toBe("Vai al contenuto");
-    for (const expected of ["Allenamento", "Conversazione", "Progressi", "Impostazioni", "Scegli frase", "Guida ai suoni", "Ascolta la voce modello", "Registra"]) {
+    for (const expected of ["AccentForge, vai alla Home", "Home", "Allenamento", "Conversazione", "Progressi", "Impostazioni", "Aggiungi la chiave", "Scegli frase", "Guida ai suoni", "Ascolta la voce modello", "Registra"]) {
       expect(reached, `Tab reaches “${expected}”`).toContain(expected);
     }
     expect(reached.indexOf("Ascolta la voce modello")).toBeLessThan(reached.indexOf("Registra"));
@@ -294,6 +335,35 @@ test.describe("keyboard only", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(opener).toBeFocused();
+  });
+
+  test("the logo opens the home from the keyboard", async ({ page, mock }) => {
+    await mock.open(page, "progressi");
+    await expect(page.getByRole("heading", { level: 1, name: "Progressi" })).toBeVisible();
+    await page.getByRole("link", { name: "AccentForge, vai alla Home" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+    await expect(page.locator("main")).toBeFocused();
+  });
+
+  test("the microphone is chosen and tried without the mouse", async ({ page, mock }) => {
+    await mock.useMicrophone(page, {
+      speechMs: 600,
+      devices: [
+        { deviceId: "built-in", label: "Microfono MacBook Pro" },
+        { deviceId: "usb-1", label: "Scarlett 2i2 USB" },
+      ],
+    });
+    await mock.open(page, "impostazioni");
+    const input = page.getByLabel("Ingresso audio");
+    await input.focus();
+    await input.selectOption("usb-1");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Prova il microfono" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Ti sento bene. Microfono in uso: Scarlett 2i2 USB.")).toBeVisible({ timeout: 12_000 });
+    // The button that started the test is still where the focus is.
+    await expect(page.getByRole("button", { name: "Prova il microfono" })).toBeFocused();
   });
 
   test("radio groups move with the arrow keys", async ({ page, mock }) => {

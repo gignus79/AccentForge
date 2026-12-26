@@ -169,6 +169,12 @@ export const KeyIcon = (p: IconProps) => (
 
 /* Navigation */
 
+export const HomeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 11.2 12 4l8 7.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-7.8Z" />
+  </Svg>
+);
+
 /** Practice: a sound wave. */
 export const DrillIcon = (p: IconProps) => (
   <Svg {...p}>

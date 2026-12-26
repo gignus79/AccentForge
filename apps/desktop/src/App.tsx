@@ -3,17 +3,18 @@ import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, us
 import { Brand, BrandMark } from "./components/BrandMark";
 import { MoonIcon, SunIcon, WarningIcon } from "./components/icons";
 import { StatusProvider } from "./components/status";
-import { Button, IconButton, Notice, Spinner } from "./components/ui";
+import { Button, ButtonLink, IconButton, Notice, Spinner } from "./components/ui";
 import { ENGINE } from "./config";
 import { ModelsSetup } from "./features/models/ModelsSetup";
 import { TAB_STOP } from "./lib/a11y";
 import { makeApi } from "./lib/api";
-import { ApiContext } from "./lib/apiContext";
+import { ApiContext, useApi } from "./lib/apiContext";
 import { type EngineConnection, connectionOf, engineStatus, restartEngine } from "./lib/engine";
+import { setHasApiKey, useHasApiKey } from "./lib/keyStatus";
 import { hrefFor, useHashPath } from "./lib/route";
 import { componentLabel, componentReady, drillReady } from "./lib/text";
 import { setThemeMode, useResolvedTheme } from "./lib/theme";
-import { SCREENS, screenForPath } from "./screens";
+import { HOME_PATH, SCREENS, type ScreenId, screenForPath } from "./screens";
 
 const APP_NAME = "AccentForge";
 
@@ -108,7 +109,11 @@ function StartUp({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** Screens that already say what the key is for and where to add it. */
+const KEY_REMINDER_OFF: readonly string[] = ["settings", "conversation"] satisfies readonly ScreenId[];
+
 function Shell() {
+  const api = useApi();
   const screen = screenForPath(useHashPath());
   const { components, refresh } = useModelStatus();
   const modelsReady = components !== null && drillReady(components);
@@ -125,7 +130,15 @@ function Shell() {
     main.current?.focus();
   }, [screen.id, screen.label]);
 
+  useEffect(() => {
+    api
+      .settings()
+      .then((r) => setHasApiKey(r.has_api_key))
+      .catch(() => undefined); // no answer: no reminder, the screens report their own errors
+  }, [api]);
+
   const status = components && !modelsReady ? <ModelStatus components={components} /> : null;
+  const onHome = screen.path === HOME_PATH;
 
   return (
     <div className="flex h-full flex-col-reverse md:flex-row">
@@ -147,14 +160,16 @@ function Shell() {
         className="z-10 shrink-0 border-t border-line bg-surface md:flex md:w-28 md:flex-col md:border-t-0 md:border-r lg:w-60"
       >
         <div className="hidden pt-6 pb-5 md:flex md:justify-center lg:justify-start lg:px-5">
-          <Brand size={32} nameClassName="md:max-lg:sr-only" />
+          <HomeLink current={onHome}>
+            <Brand size={32} nameClassName="md:max-lg:sr-only" />
+          </HomeLink>
         </div>
         <ul className="flex md:flex-col md:gap-1 md:px-1.5 lg:px-3">
           {SCREENS.map((s) => {
             const active = s.id === screen.id;
             const Icon = s.icon;
             return (
-              <li key={s.id} className="min-w-0 flex-1 md:flex-none">
+              <li key={s.id} className={`min-w-0 flex-1 md:flex-none ${s.inTabBar ? "" : "hidden md:block"}`}>
                 <a
                   href={hrefFor(s.path)}
                   tabIndex={TAB_STOP}
@@ -186,7 +201,9 @@ function Shell() {
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-3 border-b border-line bg-surface py-2 pr-2 pl-4 md:hidden">
-          <Brand size={28} />
+          <HomeLink current={onHome}>
+            <Brand size={28} />
+          </HomeLink>
           <div className="flex min-w-0 items-center gap-2">
             {status}
             <ThemeToggle />
@@ -200,9 +217,58 @@ function Shell() {
         >
           <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-8">
             {components && <ModelsSetup components={components} onStarted={refresh} />}
+            {!KEY_REMINDER_OFF.includes(screen.id) && <ApiKeyReminder />}
             <Screen modelsReady={modelsReady} asrReady={componentReady(components, "asr")} />
           </div>
         </main>
+      </div>
+    </div>
+  );
+}
+
+/** The logo, wherever it is shown, leads to the home. */
+function HomeLink({ current, children }: { current: boolean; children: ReactNode }) {
+  return (
+    <a
+      href={hrefFor(HOME_PATH)}
+      tabIndex={TAB_STOP}
+      aria-label={`${APP_NAME}, vai alla Home`}
+      title="Vai alla Home"
+      aria-current={current ? "page" : undefined}
+      className="rounded-control"
+    >
+      {children}
+    </a>
+  );
+}
+
+/**
+ * Shown while no API key is saved: without it the scores still work, but nothing on the screen
+ * would otherwise tell why Claude's parts stay silent. It can be put away until the next launch.
+ */
+function ApiKeyReminder() {
+  const hasKey = useHasApiKey();
+  const [hidden, setHidden] = useState(false);
+  if (hasKey !== false || hidden) return null;
+  return (
+    <div
+      role="status"
+      aria-label="Chiave API mancante"
+      className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-control bg-near-soft px-4 py-3 text-[0.9375rem] leading-snug text-near-ink"
+    >
+      <WarningIcon size={18} className="shrink-0" />
+      <p className="min-w-0 flex-1 basis-64">
+        <strong className="font-semibold">Manca la chiave API di Claude.</strong> Punteggi e colori
+        funzionano lo stesso; i consigli scritti, le frasi nuove e la conversazione si attivano quando
+        la aggiungi.
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <ButtonLink size="sm" href={hrefFor("impostazioni")}>
+          Aggiungi la chiave
+        </ButtonLink>
+        <Button size="sm" variant="ghost" onClick={() => setHidden(true)}>
+          Nascondi
+        </Button>
       </div>
     </div>
   );

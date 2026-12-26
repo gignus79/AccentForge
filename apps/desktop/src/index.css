@@ -32,6 +32,7 @@
   --af-brand-soft: #d2f1eb;
   --af-on-brand: #ffffff;
   --af-danger: #c52f47;
+  --af-danger-hover: #b02a40;
   --af-good: #3c7f2d;
   --af-good-soft: #e2f5dd;
   --af-good-ink: #2c5b21;
@@ -65,6 +66,7 @@
   --af-brand-soft: #03332d;
   --af-on-brand: #ffffff;
   --af-danger: #c93650;
+  --af-danger-hover: #b53048;
   --af-good: #68c553;
   --af-good-soft: #1a3315;
   --af-good-ink: #aaeb9c;
@@ -95,6 +97,7 @@
   --color-brand-soft: var(--af-brand-soft);
   --color-on-brand: var(--af-on-brand);
   --color-danger: var(--af-danger);
+  --color-danger-hover: var(--af-danger-hover);
   --color-good: var(--af-good);
   --color-good-soft: var(--af-good-soft);
   --color-good-ink: var(--af-good-ink);

@@ -5,8 +5,8 @@
 //   make e2e-real          (AF_REAL_ENGINE=1 pnpm e2e real-engine)
 //
 // Needs the models in the Hugging Face cache (make setup + a first `make dev`). The engine writes
-// only to a temporary data folder: the user's own attempts and settings are never touched, and
-// nothing reaches the network (no API key is used).
+// only to a temporary data folder and reads no Keychain: the user's own attempts, settings and
+// API key are never touched, and nothing reaches the network.
 import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
@@ -24,6 +24,9 @@ const SENTENCE = "I think three things are worth thinking about.";
 const CORRECT = "s01_enus_kokoro_af_heart.wav";
 const WITH_ERRORS = "s01_enus_synerr_af_heart.wav";
 
+/** Points of difference allowed between the same reading at a normal and at a very low level. */
+const QUIET_TOLERANCE = 5;
+
 const MODELS_TIMEOUT_MS = 300_000; // first load of the three models
 const SCORE_TIMEOUT_MS = 90_000;
 
@@ -32,23 +35,45 @@ let dataDir: string | undefined;
 let port = 0;
 let token = "";
 
-/** Runs in the page before the app: the microphone "says" the given WAV once, then is silent. */
-function installVoiceMicrophone(wavBase64: string): void {
+/** How the voice reaches the app: 1 is the fixture as recorded; `room` is steady background noise. */
+interface Input {
+  gain: number;
+  room: number;
+}
+const NORMAL_INPUT: Input = { gain: 1, room: 0 };
+/** A Mac with the input volume turned far down: the voice 40 dB lower, over a faint room. */
+const QUIET_INPUT: Input = { gain: 0.01, room: 0.0003 };
+
+/** Runs in the page before the app: the microphone "says" the given WAV once, then only the room is left. */
+function installVoiceMicrophone({ wavBase64, input }: { wavBase64: string; input: Input }): void {
   MediaDevices.prototype.getUserMedia = async () => {
     const ctx = new AudioContext();
     const bytes = Uint8Array.from(atob(wavBase64), (c) => c.charCodeAt(0));
     const voice = ctx.createBufferSource();
     voice.buffer = await ctx.decodeAudioData(bytes.buffer);
+    const level = ctx.createGain();
+    level.gain.value = input.gain;
     const out = ctx.createMediaStreamDestination();
-    voice.connect(out);
+    voice.connect(level).connect(out);
     voice.start(ctx.currentTime + 0.3);
+    if (input.room > 0) {
+      const hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const data = hiss.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * input.room;
+      const room = ctx.createBufferSource();
+      room.buffer = hiss;
+      room.loop = true;
+      room.connect(out);
+      room.start();
+    }
     return out.stream;
   };
 }
 
-async function openWithVoice(page: Page, wav: string, screen = ""): Promise<void> {
-  await page.addInitScript(installVoiceMicrophone, readFileSync(path.join(AUDIO_DIR, wav)).toString("base64"));
-  await page.goto(`/?port=${port}&token=${token}${screen ? `#/${screen}` : ""}`);
+async function openWithVoice(page: Page, wav: string, screen = "allenamento", input = NORMAL_INPUT): Promise<void> {
+  const wavBase64 = readFileSync(path.join(AUDIO_DIR, wav)).toString("base64");
+  await page.addInitScript(installVoiceMicrophone, { wavBase64, input });
+  await page.goto(`/?port=${port}&token=${token}#/${screen}`);
 }
 
 /** Picks the test sentence among the user's own (saved by the first test). */
@@ -79,7 +104,12 @@ test.describe("real engine", () => {
     test.setTimeout(MODELS_TIMEOUT_MS + 60_000);
     expect(existsSync(path.join(AUDIO_DIR, CORRECT)), "Kokoro fixtures (make fixtures)").toBe(true);
     dataDir = mkdtempSync(path.join(os.tmpdir(), "accentforge-e2e-"));
-    const env: NodeJS.ProcessEnv = { ...process.env, ACCENTFORGE_DATA_DIR: dataDir };
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      ACCENTFORGE_DATA_DIR: dataDir,
+      // No Keychain: a key the user saved for the real app must not be read (or billed) by a test.
+      PYTHON_KEYRING_BACKEND: "keyring.backends.null.Keyring",
+    };
     delete env.VIRTUAL_ENV; // an active Anaconda env would confuse uv
     const child = spawn("uv", ["run", "engine"], { cwd: ENGINE_DIR, env, stdio: ["ignore", "pipe", "ignore"] });
     engine = child;
@@ -138,8 +168,9 @@ test.describe("real engine", () => {
     await mine.click();
     await expect(mine).toBeEnabled({ timeout: 15_000 }); // disabled while it plays
 
-    // Without an API key the coaching says so, and everything else stays usable.
-    await expect(page.getByText(/chiave API/i).first()).toBeVisible();
+    // Without an API key the coaching says so, the app reminds it, and everything else stays usable.
+    await expect(page.getByText(/Coaching di Claude non attivo/)).toBeVisible();
+    await expect(page.getByRole("status", { name: "Chiave API mancante" })).toBeVisible();
   });
 
   test("TH said as T is caught, word by word, with the detected sound", async ({ page }) => {
@@ -189,6 +220,25 @@ test.describe("real engine", () => {
     const sounds = page.getByRole("region", { name: "I suoni su cui lavorare" });
     await expect(sounds.getByRole("listitem").first()).toContainText(/TH sorda/);
     await expect(sounds.getByRole("listitem").first()).toContainText("Di solito diventa /t/");
+  });
+
+  test("the home sums up the attempts just made", async ({ page }) => {
+    await openWithVoice(page, CORRECT, "home");
+    await expect(page.getByRole("link", { name: "Continua l'allenamento" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Ultimi tentativi" }).getByRole("listitem")).toHaveCount(3);
+    await expect(page.getByRole("region", { name: "Suoni da rifinire" }).getByRole("listitem").first()).toContainText(/TH sorda/);
+    const ready = page.getByRole("region", { name: "Tutto pronto?" });
+    await expect(ready.getByRole("listitem").filter({ hasText: "Claude" })).toContainText("Da fare");
+    await expect(ready.getByRole("listitem").filter({ hasText: "Modelli sul Mac" })).toContainText("Pronti");
+  });
+
+  test("a voice 40 dB lower, as with the input volume turned down, is heard and scored the same", async ({ page }) => {
+    await openWithVoice(page, CORRECT, "allenamento", QUIET_INPUT);
+    await chooseSentence(page);
+    // Hands-free: the end of the voice is found against the room, and the engine gets a normal level.
+    const score = await recordAndScore(page);
+    expect(Math.abs(score - correctScore), `quiet ${score} against normal ${correctScore}`).toBeLessThanOrEqual(QUIET_TOLERANCE);
+    await expect(page.getByText(/Non ti ho sentito/)).toHaveCount(0);
   });
 
   test("a conversation without an API key is refused with a clear message", async ({ page }) => {

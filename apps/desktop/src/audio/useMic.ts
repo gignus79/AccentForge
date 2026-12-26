@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useStatus } from "../components/status";
 import { AUDIO } from "../config";
 import { LevelSignal } from "./level";
-import { Recorder, type RecorderLimits, type Recording } from "./recorder";
+import { type Heard, Recorder, type RecorderLimits, type Recording } from "./recorder";
 
 export type MicPhase = "idle" | "recording" | "processing";
 
@@ -16,8 +16,10 @@ export interface MicOptions {
   /** Announced to screen readers when the recording ends. */
   stoppedMessage: string;
   /**
-   * Receives the finished recording. The phase stays "processing" until the promise settles;
-   * it resolves to a message to show the user when something went wrong, else null.
+   * Receives a finished recording, unless it holds only the room or comes from a microphone
+   * that sends nothing: those end in a message instead. The phase stays "processing"
+   * until the promise settles; it resolves to a message to show the user when something went
+   * wrong, else null.
    */
   onRecorded: (recording: Recording) => Promise<string | null>;
 }
@@ -26,6 +28,14 @@ const MIC_UNAVAILABLE =
   "Microfono non disponibile: controlla il permesso in Impostazioni di Sistema › Privacy e sicurezza › Microfono.";
 const RECORDING_FAILED = "Registrazione non riuscita. Riprova.";
 const RELEASED_TOO_SOON = "Tieni premuto Spazio mentre parli e rilascialo alla fine.";
+
+/** Why a recording is not handed over: nobody spoke, or the microphone sent nothing. */
+export function notHeardMessage(heard: Extract<Heard, "nothing" | "no_signal">, device: string): string {
+  const name = device ? ` «${device}»` : "";
+  return heard === "no_signal"
+    ? `Dal microfono${name} non arriva alcun segnale. Scegline un altro in Impostazioni › Microfono.`
+    : `Non ti ho sentito: parla più vicino al microfono${name}. Puoi provarlo in Impostazioni › Microfono.`;
+}
 
 export function useMic(options: MicOptions) {
   const { announce } = useStatus();
@@ -60,7 +70,11 @@ export function useMic(options: MicOptions) {
     announce(latest.current.stoppedMessage);
     try {
       const recording = await recorder.stop();
-      setError(await latest.current.onRecorded(recording));
+      setError(
+        recording.heard === "nothing" || recording.heard === "no_signal"
+          ? notHeardMessage(recording.heard, recording.device)
+          : await latest.current.onRecorded(recording),
+      );
     } catch {
       setError(RECORDING_FAILED);
     } finally {
@@ -77,11 +91,16 @@ export function useMic(options: MicOptions) {
       starting.current = true;
       stopRequested.current = false;
       try {
-        await recorder.start(
+        const input = await recorder.start(
           handsFree,
           { onLevel: (dbfs) => level.set(dbfs), onAutoStop: () => void stop() },
           latest.current.limits,
         );
+        if (input.missing) {
+          announce(`Il microfono scelto («${input.missing}») non è collegato: uso quello predefinito.`, {
+            visible: true,
+          });
+        }
       } catch {
         await recorder.cancel();
         starting.current = false;

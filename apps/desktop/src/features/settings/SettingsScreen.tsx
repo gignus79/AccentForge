@@ -1,6 +1,16 @@
 import type { ApiKeyTestResult, SpendStatus, UserSettings } from "@accentforge/contracts";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
-import { CheckIcon, TrashIcon } from "../../components/icons";
+import {
+  type Microphone,
+  listMicrophones,
+  requestMicrophoneAccess,
+  setMicChoice,
+  useMicChoice,
+} from "../../audio/devices";
+import { type Recording, playSamples } from "../../audio/recorder";
+import { useMic } from "../../audio/useMic";
+import { LevelMeter } from "../../components/RecordButton";
+import { CheckIcon, MicIcon, PlayIcon, StopIcon, TrashIcon } from "../../components/icons";
 import { useStatus } from "../../components/status";
 import {
   Button,
@@ -15,9 +25,10 @@ import {
   Spinner,
   Tag,
 } from "../../components/ui";
-import { RETENTION_DAYS } from "../../config";
+import { AUDIO, RETENTION_DAYS } from "../../config";
 import { ApiError } from "../../lib/api";
 import { useApi } from "../../lib/apiContext";
+import { setHasApiKey } from "../../lib/keyStatus";
 import { formatUsd, plural } from "../../lib/text";
 import { type ThemeMode, setThemeMode, useThemeMode } from "../../lib/theme";
 import type { ScreenProps } from "../../screens";
@@ -49,6 +60,7 @@ export function SettingsScreen(props: ScreenProps) {
         setSettings(r.settings);
         setDraft(r.settings);
         setHasKey(r.has_api_key);
+        setHasApiKey(r.has_api_key);
       })
       .catch(() => setLoadFailed(true));
     api
@@ -127,7 +139,15 @@ export function SettingsScreen(props: ScreenProps) {
           </div>
         </Card>
 
-        <ApiKeyCard hasKey={hasKey} onChange={setHasKey} />
+        <ApiKeyCard
+          hasKey={hasKey}
+          onChange={(has) => {
+            setHasKey(has);
+            setHasApiKey(has); // the reminder shown on the other screens follows at once
+          }}
+        />
+
+        <MicrophoneCard />
 
         <form onSubmit={(e) => void saveAll(e)} className="space-y-5" noValidate>
           <Card title="Pratica">
@@ -343,6 +363,187 @@ function ApiKeyCard({ hasKey, onChange }: { hasKey: boolean; onChange: (has: boo
         {test?.ok && <Notice tone="success">Chiave valida: Claude è raggiungibile.</Notice>}
         {test && !test.ok && <Notice tone="error">{test.message ?? "La chiave non funziona."}</Notice>}
         {error && <Notice tone="error">{error}</Notice>}
+      </div>
+    </Card>
+  );
+}
+
+const SYSTEM_INPUT = ""; // value of the "system default" option
+
+/**
+ * Which input records, and a test of it. The choice is kept by this window (src/audio/devices.ts),
+ * not by the engine: it is saved as soon as it is made.
+ */
+function MicrophoneCard() {
+  const { announce } = useStatus();
+  const choice = useMicChoice();
+  /** null until the first look; empty while macOS has not named the inputs yet. */
+  const [microphones, setMicrophones] = useState<Microphone[] | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [denied, setDenied] = useState(false);
+  const [heard, setHeard] = useState<Recording | null>(null);
+  const [playing, setPlaying] = useState(false);
+
+  const refresh = useCallback(() => {
+    listMicrophones()
+      .then(setMicrophones)
+      .catch(() => setMicrophones([]));
+  }, []);
+
+  useEffect(() => {
+    refresh();
+    // A microphone plugged in or removed while the settings are open.
+    navigator.mediaDevices.addEventListener("devicechange", refresh);
+    return () => navigator.mediaDevices.removeEventListener("devicechange", refresh);
+  }, [refresh]);
+
+  const mic = useMic({
+    enabled: true,
+    limits: { maxSeconds: AUDIO.testSeconds },
+    stoppedMessage: "Prova terminata.",
+    onRecorded: (recording) => {
+      setHeard(recording);
+      refresh(); // the inputs have names once the microphone was allowed
+      return Promise.resolve(null);
+    },
+  });
+  const testing = mic.phase === "recording";
+
+  const detect = async () => {
+    setAsking(true);
+    setDenied(false);
+    try {
+      await requestMicrophoneAccess();
+      setMicrophones(await listMicrophones());
+    } catch {
+      setDenied(true);
+    } finally {
+      setAsking(false);
+    }
+  };
+
+  const pick = (deviceId: string) => {
+    const next = microphones?.find((m) => m.deviceId === deviceId) ?? null;
+    setMicChoice(next);
+    setHeard(null);
+    mic.clearError();
+    announce(next ? `Microfono: ${next.label}.` : "Microfono: quello predefinito di sistema.", {
+      tone: "success",
+      visible: true,
+    });
+  };
+
+  const startTest = () => {
+    setHeard(null);
+    void mic.start(true);
+  };
+
+  const replay = async () => {
+    if (!heard || playing) return;
+    setPlaying(true);
+    try {
+      await playSamples(heard.samples, heard.sampleRate);
+    } finally {
+      setPlaying(false);
+    }
+  };
+
+  const named = microphones !== null && microphones.length > 0;
+  const connected = choice !== null && (microphones?.some((m) => m.deviceId === choice.deviceId) ?? false);
+  const low = heard !== null && heard.inputPeakDbfs < AUDIO.lowInputPeakDbfs;
+
+  return (
+    <Card title="Microfono">
+      <p className="mb-4 max-w-prose text-[0.9375rem] text-ink-2">
+        AccentForge registra dall'ingresso predefinito del Mac. Se hai collegato una scheda audio o un
+        microfono USB, sceglilo qui: la scelta vale subito, senza salvare.
+      </p>
+
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Ingresso audio" className="min-w-0 flex-1 basis-64">
+          <Select
+            value={choice?.deviceId ?? SYSTEM_INPUT}
+            disabled={testing}
+            onChange={(e) => pick(e.target.value)}
+          >
+            <option value={SYSTEM_INPUT}>Predefinito di sistema</option>
+            {choice && !connected && (
+              <option value={choice.deviceId} disabled>
+                {choice.label} (non collegato)
+              </option>
+            )}
+            {microphones?.map((m) => (
+              <option key={m.deviceId} value={m.deviceId}>
+                {m.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {microphones !== null && !named && (
+          <Button disabled={asking || testing} onClick={() => void detect()}>
+            Mostra i microfoni collegati
+          </Button>
+        )}
+        <Button
+          variant={testing ? "danger" : "secondary"}
+          icon={testing ? <StopIcon size={18} /> : <MicIcon size={18} />}
+          onClick={() => {
+            // Not disabled while the test is wrapped up: a disabled button drops the keyboard focus.
+            if (mic.phase === "processing") return;
+            if (testing) void mic.stop();
+            else startTest();
+          }}
+        >
+          {testing ? "Ferma la prova" : "Prova il microfono"}
+        </Button>
+      </div>
+
+      {microphones !== null && !named && !denied && (
+        <p className="mt-2 text-sm text-ink-2">
+          macOS mostra i nomi dei microfoni solo dopo che hai consentito l'accesso: premi «Mostra i
+          microfoni collegati» o fai una prova.
+        </p>
+      )}
+      {choice && !connected && named && (
+        <p className="mt-2 text-sm text-ink-2">
+          «{choice.label}» non è collegato: finché non torna, registro dall'ingresso predefinito.
+        </p>
+      )}
+
+      {testing && (
+        <div className="mt-4 space-y-2">
+          <p className="text-[0.9375rem] font-medium">
+            Di' una frase qualsiasi: la barra deve muoversi mentre parli. Mi fermo da solo.
+          </p>
+          <LevelMeter level={mic.level} className="w-full max-w-md" />
+        </div>
+      )}
+
+      <div className="mt-3 space-y-2 empty:hidden">
+        {denied && (
+          <Notice tone="error">
+            Non ho il permesso di usare il microfono: attivalo in Impostazioni di Sistema › Privacy e
+            sicurezza › Microfono, poi riapri AccentForge.
+          </Notice>
+        )}
+        {mic.error && <Notice tone="warn">{mic.error}</Notice>}
+        {heard && !low && (
+          <Notice tone="success">
+            Ti sento bene{heard.device ? `. Microfono in uso: ${heard.device}` : ""}.
+          </Notice>
+        )}
+        {heard && low && (
+          <Notice tone="info">
+            Ti sento, ma il segnale è debole{heard.device ? ` (${heard.device})` : ""}. Funziona lo
+            stesso: per un risultato più pulito alza il volume di ingresso in Impostazioni di Sistema ›
+            Suono › Ingresso, oppure avvicinati al microfono.
+          </Notice>
+        )}
+        {heard && (
+          <Button size="sm" icon={<PlayIcon size={16} />} disabled={playing} onClick={() => void replay()}>
+            {playing ? "Riproduzione…" : "Riascolta la prova"}
+          </Button>
+        )}
       </div>
     </Card>
   );

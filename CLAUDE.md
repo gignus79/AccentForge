@@ -12,6 +12,8 @@ The spec is `20261127_AccentForge_PRD.md`: read §0 (binding decisions) and the 
 - **Phase 4**: partly built. Done: text import split into sentences, hands-free stop on silence (level
   based, not a VAD model), the packaged app (`make build`). Not done: word stress and intonation, a
   standalone Python inside the bundle, signing and notarization, the licence question of PRD §9.
+- The app opens on a **Home** screen (summary widgets, set-up check); the logo leads back to it. A banner
+  reminds a missing API key on every screen that does not already explain it.
 - What is tested, and what is not: `docs/quality_report.md`. Claude features have only run against mocks
   so far (no API key was available during development).
 
@@ -23,7 +25,8 @@ The spec is `20261127_AccentForge_PRD.md`: read §0 (binding decisions) and the 
 - `make test`: pytest + vitest + cargo test. `make test-fast`: pytest without `slow` (loads the acoustic model, ~20 s)
 - `make e2e` (`ARGS="drill --project=webkit"`): Playwright suites in `apps/desktop/e2e` on a mocked engine
   (`e2e/fixtures/mockEngine.ts`), Chromium and WebKit. First time: `pnpm exec playwright install`.
-- `make e2e-real`: the real UI against the real engine and models, a Kokoro fixture as the microphone
+- `make e2e-real`: the real UI against the real engine and models, a Kokoro fixture as the microphone;
+  the engine it starts reads no Keychain (`PYTHON_KEYRING_BACKEND` null), so a saved key is never used
 - `make screenshots`: reference screenshots of every screen into `marketing/screenshots`;
   then `node marketing/build.mjs` rebuilds the marketing assets
 - `make build`: unsigned `AccentForge.app` with the engine sources as resources (`tauri.bundle.conf.json`);
@@ -48,6 +51,17 @@ The spec is `20261127_AccentForge_PRD.md`: read §0 (binding decisions) and the 
   decode + Levenshtein, confirmed by likelihood gain. Word = weighted mean blended with min. Pure `word_score()` for offline calibration.
 - Everything tunable is in `services/engine/config/scoring.toml` (thresholds, weights, competitor inventory,
   accepted variants per accent, expected-phoneme rewrites). **No magic numbers in code.**
+
+## Recording (apps/desktop/src/audio)
+
+- The microphone is captured raw (no AGC). `VoiceActivity` (`wav.ts`) finds the voice **relative to the
+  background of the recording itself**, never against a fixed level: the Mac's input volume can be very low.
+  Speech starts 12 dB above it and is followed down to 6 dB; a burst under 150 ms (a trackpad click) is not speech.
+  It drives the hands-free stop, the level meter and the "not heard" messages (shown by the UI, nothing uploaded).
+- A recording where a voice was heard is peak-normalised in the browser before upload, so the engine's
+  `min_peak_dbfs` gate (`app.toml`) and the scorer see a normal level. The engine is unchanged by this.
+- The chosen input lives in localStorage (`devices.ts`), found again by label when its id changes; the
+  engine's `microphone_device_id` setting is not used. All thresholds are in `AUDIO` (`src/config.ts`).
 
 ## Rules
 

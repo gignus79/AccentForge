@@ -355,9 +355,37 @@ export interface MockEngineOptions {
    * Replace navigator.mediaDevices.getUserMedia with a tone that lasts `speechMs` and then goes
    * silent (so a hands-free recording stops by itself). `false` keeps the browser's own.
    */
-  microphone?: { speechMs: number } | false;
+  microphone?: FakeMicrophone | false;
   /** "Today" for the canned history and analytics; defaults to the real date. */
   now?: Date;
+}
+
+/** The microphone the page gets instead of a real one. */
+export interface FakeMicrophone {
+  /** The "voice": a tone that lasts this long, then only the room. */
+  speechMs: number;
+  /** Amplitude of the voice, 0–1 (default 0.3). A Mac with a low input volume: about 0.004. */
+  voice?: number;
+  /** Amplitude of the room's steady noise, 0–1 (default 0: digital silence). */
+  room?: number;
+  /**
+   * The inputs the browser lists; the first one is the system's default. Asking for any other
+   * id fails as it does for an unplugged device. Default: the Mac's built-in microphone.
+   */
+  devices?: { deviceId: string; label: string }[];
+}
+
+const BUILT_IN_MICROPHONE = { deviceId: "built-in", label: "Microfono MacBook Pro" };
+
+function fakeMicrophone(mic: FakeMicrophone): Required<FakeMicrophone> {
+  return { voice: 0.3, room: 0, devices: [BUILT_IN_MICROPHONE], ...mic };
+}
+
+/** A recording the app uploaded, as the engine would receive it. */
+export interface Upload {
+  /** Loudest sample, 0–1. */
+  peak: number;
+  seconds: number;
 }
 
 interface TextRecord {
@@ -422,9 +450,8 @@ export class MockEngine {
   readonly calls: { method: string; path: string; query: string; json: unknown }[] = [];
   /** Requests no handler answered (they got a 404): a test usually wants this empty. */
   readonly unhandled: string[] = [];
-
   private readonly custom: CustomRoute[] = [];
-  private readonly microphone: { speechMs: number } | false;
+  private readonly microphone: FakeMicrophone | false;
   private readonly now: Date;
   private readonly attemptsByText = new Map<string, TextRecord>();
   private readonly downloads = new Map<string, DownloadProgress>();
@@ -462,6 +489,33 @@ export class MockEngine {
       }
     });
     this.state.conversations.push(seededConversation(this.now, ++this.sessionId));
+    return this;
+  }
+
+  /** The analytics of someone who has not practised yet: no attempts, no sounds, no trend. */
+  withoutPractice(): this {
+    const filled = this.state.weaknesses;
+    this.state.weaknesses = (days) => {
+      const w = filled(days);
+      return {
+        ...w,
+        overview: {
+          ...w.overview,
+          attempts: 0,
+          drill_attempts: 0,
+          conversation_turns: 0,
+          practice_days: 0,
+          streak_days: 0,
+          mean_score: null,
+          best_score: null,
+        },
+        sounds: [],
+        insertions: [],
+        score_trend: [],
+        fluency_trend: [],
+        grammar: [],
+      };
+    };
     return this;
   }
 
@@ -517,12 +571,34 @@ export class MockEngine {
     await page.routeWebSocket(new RegExp(`^ws://127\\.0\\.0\\.1:${this.port}/conversations/\\d+`), (ws) =>
       this.socket(ws),
     );
-    if (this.microphone) await page.addInitScript(installFakeMicrophone, this.microphone.speechMs);
+    if (this.microphone) await page.addInitScript(installFakeMicrophone, fakeMicrophone(this.microphone));
   }
 
-  /** Open the app on a screen ("", "conversazione", "progressi", "impostazioni"). */
-  async open(page: Page, screen = ""): Promise<void> {
+  /** A different microphone for this page (quieter, with room noise, several inputs): before open(). */
+  async useMicrophone(page: Page, microphone: FakeMicrophone): Promise<void> {
+    await page.addInitScript(installFakeMicrophone, fakeMicrophone(microphone));
+  }
+
+  /**
+   * Open the app on a screen ("home", "allenamento", "conversazione", "progressi",
+   * "impostazioni"). Most suites are about the drill, so that is the default; the app itself
+   * opens on the home, which is `""`.
+   */
+  async open(page: Page, screen = "allenamento"): Promise<void> {
     await page.goto(this.appPath(screen));
+  }
+
+  /**
+   * Every recording the page sent for scoring, in order. Measured in the page, where the file is
+   * built: WebKit does not show a multipart body to page.route().
+   */
+  async uploads(page: Page): Promise<Upload[]> {
+    return page.evaluate(() => Promise.all((window as unknown as { __uploads?: Promise<Upload>[] }).__uploads ?? []));
+  }
+
+  /** The device ids the page asked getUserMedia for, in order (null: the system's default). */
+  async microphoneRequests(page: Page): Promise<(string | null)[]> {
+    return page.evaluate(() => (window as unknown as { __micRequests?: (string | null)[] }).__micRequests ?? []);
   }
 
   private async handle(route: Route): Promise<void> {
@@ -1040,21 +1116,79 @@ function readForm(request: Request): Record<string, string> {
   return fields;
 }
 
-/** Runs in the page before the app: a microphone that "speaks" a tone, then stays silent. */
-function installFakeMicrophone(speechMs: number): void {
+/**
+ * Runs in the page before the app: a microphone that "speaks" a tone, then leaves only the room.
+ * It also lists the inputs, notes on `window.__micRequests` which one each recording asked for,
+ * and measures on `window.__uploads` every WAV file the app puts in a form to upload.
+ */
+function installFakeMicrophone(mic: Required<FakeMicrophone>): void {
+  const page = window as unknown as {
+    __micRequests: (string | null)[];
+    __uploads?: Promise<{ peak: number; seconds: number }>[];
+  };
+  const requests: (string | null)[] = [];
+  page.__micRequests = requests;
+  if (!page.__uploads) {
+    const uploads: Promise<{ peak: number; seconds: number }>[] = [];
+    page.__uploads = uploads;
+    type AppendArgs = [name: string, value: string | Blob, fileName?: string];
+    const append = FormData.prototype.append as (this: FormData, ...args: AppendArgs) => void;
+    FormData.prototype.append = function (this: FormData, ...args: AppendArgs) {
+      const [name, value] = args;
+      if (name === "audio" && value instanceof Blob) {
+        uploads.push(
+          value.arrayBuffer().then((bytes) => {
+            // 16-bit PCM mono after a 44-byte header, as the app encodes it.
+            const header = 44;
+            const view = new DataView(bytes);
+            let peak = 0;
+            for (let i = header; i + 1 < view.byteLength; i += 2) peak = Math.max(peak, Math.abs(view.getInt16(i, true)));
+            return { peak: peak / 0x8000, seconds: (view.byteLength - header) / 2 / view.getUint32(24, true) };
+          }),
+        );
+      }
+      append.apply(this, args);
+    };
+  }
   // On the prototype: WebKit does not keep an own property set on navigator.mediaDevices.
-  MediaDevices.prototype.getUserMedia = async () => {
+  MediaDevices.prototype.getUserMedia = async (constraints) => {
+    const audio = typeof constraints?.audio === "object" ? constraints.audio : {};
+    const asked = audio.deviceId;
+    const exact = typeof asked === "object" && !Array.isArray(asked) ? asked.exact : undefined;
+    const wanted = typeof exact === "string" ? exact : null;
+    const device = wanted === null ? mic.devices[0] : mic.devices.find((d) => d.deviceId === wanted);
+    if (!device) throw new DOMException("no such input", "OverconstrainedError");
+    requests.push(wanted);
+
     const ctx = new AudioContext();
+    const out = ctx.createMediaStreamDestination();
     const tone = ctx.createOscillator();
     const gain = ctx.createGain();
-    const out = ctx.createMediaStreamDestination();
     tone.frequency.value = 180;
-    gain.gain.value = 0.3;
-    gain.gain.setValueAtTime(0, ctx.currentTime + speechMs / 1000);
+    gain.gain.value = mic.voice;
+    gain.gain.setValueAtTime(0, ctx.currentTime + mic.speechMs / 1000);
     tone.connect(gain).connect(out);
     tone.start();
+    if (mic.room > 0) {
+      const hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const data = hiss.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * mic.room;
+      const room = ctx.createBufferSource();
+      room.buffer = hiss;
+      room.loop = true;
+      room.connect(out);
+      room.start();
+    }
+    for (const track of out.stream.getAudioTracks()) {
+      Object.defineProperty(track, "label", { value: device.label });
+    }
     return out.stream;
   };
+  MediaDevices.prototype.enumerateDevices = async () =>
+    mic.devices.map((d) => {
+      const info = { deviceId: d.deviceId, groupId: "", kind: "audioinput" as const, label: d.label };
+      return { ...info, toJSON: () => info };
+    });
 }
 
 /* ------------------------------------------------------------------ test fixture */
